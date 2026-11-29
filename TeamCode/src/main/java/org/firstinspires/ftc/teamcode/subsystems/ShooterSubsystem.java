@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
@@ -57,7 +58,9 @@ public class ShooterSubsystem {
     private static final double[] LUT_DISTANCES = {50.0, 100.0, 150.0, 200.0};
     private static final double[] LUT_RPMS = {1800.0, 2150.0, 2700.0, 3400.0};
 
-    private DcMotorEx shooterMotor;
+    // Two motors facing each other on the same flywheel shaft
+    private DcMotorEx shooterMotor1;
+    private DcMotorEx shooterMotor2;
     private Servo turretServo;
     private Servo hoodServo;
     private Servo flywheelShiftServo;
@@ -76,18 +79,26 @@ public class ShooterSubsystem {
     private final ElapsedTime turretSettlingTimer = new ElapsedTime();
 
     public void init(HardwareMap hwMap) {
-        shooterMotor = hwMap.get(DcMotorEx.class, "shooterMotor");
+        shooterMotor1 = hwMap.get(DcMotorEx.class, "shooterMotor1");
+        shooterMotor2 = hwMap.get(DcMotorEx.class, "shooterMotor2");
         turretServo = hwMap.get(Servo.class, "turretServo");
         hoodServo = hwMap.get(Servo.class, "hoodServo");
         flywheelShiftServo = hwMap.get(Servo.class, "flywheelShiftServo");
 
-        shooterMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        shooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+        // The motors face each other, so they must turn in OPPOSITE directions to spin the shaft together.
+        // If the wheel spins backwards, swap FORWARD and REVERSE on both. Never set both the same.
+        shooterMotor1.setDirection(DcMotor.Direction.FORWARD);
+        shooterMotor2.setDirection(DcMotor.Direction.REVERSE);
 
-        if (Config.USE_CUSTOM_PIDF) {
-            shooterMotor.setPIDFCoefficients(
-                    DcMotorEx.RunMode.RUN_USING_ENCODER,
-                    new PIDFCoefficients(Config.VEL_P, Config.VEL_I, Config.VEL_D, Config.VEL_F));
+        for (DcMotorEx motor : new DcMotorEx[]{shooterMotor1, shooterMotor2}) {
+            motor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+            motor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+
+            if (Config.USE_CUSTOM_PIDF) {
+                motor.setPIDFCoefficients(
+                        DcMotorEx.RunMode.RUN_USING_ENCODER,
+                        new PIDFCoefficients(Config.VEL_P, Config.VEL_I, Config.VEL_D, Config.VEL_F));
+            }
         }
 
         hoodServo.setPosition(0.25);
@@ -107,13 +118,13 @@ public class ShooterSubsystem {
         }
         currentTargetRPM = targetRPM;
         double targetTicksPerSec = (targetRPM * Config.TICKS_PER_REV) / 60.0;
-        shooterMotor.setVelocity(targetTicksPerSec);
+        shooterMotor1.setVelocity(targetTicksPerSec);
+        shooterMotor2.setVelocity(targetTicksPerSec);
     }
 
     public void stopFlywheels() {
-        if (shooterMotor != null) {
-            shooterMotor.setVelocity(0.0);
-        }
+        if (shooterMotor1 != null) shooterMotor1.setVelocity(0.0);
+        if (shooterMotor2 != null) shooterMotor2.setVelocity(0.0);
         currentTargetRPM = 0.0;
         resetReadyState();
     }
@@ -124,9 +135,22 @@ public class ShooterSubsystem {
         readyStartTime = 0.0;
     }
 
+    /** Average of both motors. */
     public double getCurrentRPM() {
-        if (shooterMotor == null) return 0.0;
-        return (shooterMotor.getVelocity() * 60.0) / Config.TICKS_PER_REV;
+        return (getMotor1RPM() + getMotor2RPM()) / 2.0;
+    }
+
+    public double getMotor1RPM() {
+        return rpm(shooterMotor1);
+    }
+
+    public double getMotor2RPM() {
+        return rpm(shooterMotor2);
+    }
+
+    private static double rpm(DcMotorEx motor) {
+        if (motor == null) return 0.0;
+        return (motor.getVelocity() * 60.0) / Config.TICKS_PER_REV;
     }
 
     /** Stateless check: is the wheel within tolerance right now? No hysteresis, no history. */

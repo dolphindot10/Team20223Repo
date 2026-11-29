@@ -47,7 +47,7 @@ public class TeleOp_DriveIntake extends OpMode {
             drive.drive(forward, strafe, rotate);
         }
 
-        // 2. DUAL INTAKE / OUTTAKE MOTOR CONTROLS
+        // 2. INTAKE / OUTTAKE MOTOR CONTROLS
         // Button A: Toggle continuous forward (Intake)
         if (gamepad1.a && !lastGamepad1A) {
             isContinuousForward = !isContinuousForward;
@@ -108,8 +108,7 @@ public class TeleOp_DriveIntake extends OpMode {
 
         telemetry.addData("Intake Motor State", motorState);
         telemetry.addData("Intake Power", intake.getPower());
-        telemetry.addData("Intake Motor 1 RPM", intake.getMotor1RPM());
-        telemetry.addData("Intake Motor 2 RPM", intake.getMotor2RPM());
+        telemetry.addData("Intake Motor RPM", intake.getRPM());
 
         telemetry.addData("Front Left RPM", drive.getRPMFrontLeft());
         telemetry.addData("Back Left RPM", drive.getRPMBackLeft());
