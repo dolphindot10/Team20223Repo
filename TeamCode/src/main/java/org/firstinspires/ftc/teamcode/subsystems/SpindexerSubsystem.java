@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
@@ -17,6 +18,7 @@ public class SpindexerSubsystem {
     private CRServo servo2;
 
     private int slot = 0;
+    private boolean reversed2 = Constants.SPINDEXER_SERVO_2_REVERSED;
 
     // where we think it is, counted in slots (0 = slot 1 at the intake)
     private double position = 0;
@@ -29,10 +31,9 @@ public class SpindexerSubsystem {
         servo1 = hwMap.tryGet(CRServo.class, Constants.SPINDEXER_SERVO_1_NAME);
         servo2 = hwMap.tryGet(CRServo.class, Constants.SPINDEXER_SERVO_2_NAME);
 
-        DcMotorSimple.Direction dir = Constants.SPINDEXER_REVERSED
-                ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD;
-        if (servo1 != null) servo1.setDirection(dir);
-        if (servo2 != null) servo2.setDirection(dir);
+        reversed2 = Constants.SPINDEXER_SERVO_2_REVERSED;
+        if (servo1 != null) servo1.setDirection(direction(Constants.SPINDEXER_SERVO_1_REVERSED));
+        if (servo2 != null) servo2.setDirection(direction(reversed2));
 
         slot = 0;
         position = 0;
@@ -44,6 +45,54 @@ public class SpindexerSubsystem {
     // false = a servo is missing from the config. dont run just one
     public boolean isConnected() {
         return servo1 != null && servo2 != null;
+    }
+
+    public boolean hasServo1() {
+        return servo1 != null;
+    }
+
+    public boolean hasServo2() {
+        return servo2 != null;
+    }
+
+    // for the test opmode: flip which way servo 2 pushes
+    public void flipServo2() {
+        stop();
+        reversed2 = !reversed2;
+        if (servo2 != null) servo2.setDirection(direction(reversed2));
+    }
+
+    public boolean isServo2Reversed() {
+        return reversed2;
+    }
+
+    // for the test opmode: run just one servo (1 or 2), or both (0)
+    // the other one gets turned fully off so it can be pushed around by the gear
+    public void testSpin(int which, double power) {
+        moveBy = 0;
+        if (which == 0) {
+            enable(servo1);
+            enable(servo2);
+            setPower(power);
+            return;
+        }
+        CRServo on = which == 1 ? servo1 : servo2;
+        CRServo off = which == 1 ? servo2 : servo1;
+        disable(off);
+        enable(on);
+        if (on != null) on.setPower(power);
+    }
+
+    private void enable(CRServo servo) {
+        if (servo instanceof PwmControl) ((PwmControl) servo).setPwmEnable();
+    }
+
+    private void disable(CRServo servo) {
+        if (servo instanceof PwmControl) ((PwmControl) servo).setPwmDisable();
+    }
+
+    private static DcMotorSimple.Direction direction(boolean reversed) {
+        return reversed ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD;
     }
 
     public void next() {

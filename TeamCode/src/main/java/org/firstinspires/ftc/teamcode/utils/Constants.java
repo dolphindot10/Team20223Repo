@@ -51,8 +51,8 @@ public class Constants {
 
     public static final int SPINDEXER_SLOTS = 4;
 
-    // low until we know nothing binds
-    public static final double SPINDEXER_POWER = 0.3;
+    // find the real one in TeleOp_SpindexerTest
+    public static final double SPINDEXER_POWER = 0.5;
 
     // seconds to move one slot at that power. time it in TeleOp_Calibration
     public static final double SPINDEXER_SEC_PER_SLOT = 0.4;
@@ -63,8 +63,10 @@ public class Constants {
     // wait after stopping before we trust it
     public static final double SPINDEXER_SETTLE_SEC = 0.15;
 
-    // flip if next slot turns the wrong way
-    public static final boolean SPINDEXER_REVERSED = false;
+    // if the servos fight on the gear (hum, dont move), flip ONE of these
+    // if it turns the wrong way, flip BOTH
+    public static final boolean SPINDEXER_SERVO_1_REVERSED = false;
+    public static final boolean SPINDEXER_SERVO_2_REVERSED = false;
 
     //VISION (Limelight)
 

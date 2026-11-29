@@ -104,8 +104,10 @@ public class TeleOp_Calibration extends OpMode {
 
         spin1 = hardwareMap.tryGet(com.qualcomm.robotcore.hardware.CRServo.class, Constants.SPINDEXER_SERVO_1_NAME);
         spin2 = hardwareMap.tryGet(com.qualcomm.robotcore.hardware.CRServo.class, Constants.SPINDEXER_SERVO_2_NAME);
-        if (Constants.SPINDEXER_REVERSED && spin1 != null && spin2 != null) {
+        if (Constants.SPINDEXER_SERVO_1_REVERSED && spin1 != null) {
             spin1.setDirection(com.qualcomm.robotcore.hardware.DcMotorSimple.Direction.REVERSE);
+        }
+        if (Constants.SPINDEXER_SERVO_2_REVERSED && spin2 != null) {
             spin2.setDirection(com.qualcomm.robotcore.hardware.DcMotorSimple.Direction.REVERSE);
         }
 
