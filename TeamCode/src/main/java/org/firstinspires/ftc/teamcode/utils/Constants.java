@@ -23,16 +23,16 @@ public class Constants {
 
     //AIMING (pedro coordinates, inches)
 
-    // spot the ball should fly through for each cell of the hive
-    // placeholders = middle of the field. measure these on the real field
-    public static final double RED_FAR_CELL_X = 72;
-    public static final double RED_FAR_CELL_Y = 72;
-    public static final double RED_AUDIENCE_CELL_X = 72;
-    public static final double RED_AUDIENCE_CELL_Y = 72;
-    public static final double BLUE_FAR_CELL_X = 72;
-    public static final double BLUE_FAR_CELL_Y = 72;
-    public static final double BLUE_AUDIENCE_CELL_X = 72;
-    public static final double BLUE_AUDIENCE_CELL_Y = 72;
+    // middle of each cell opening when that cell is up
+    // (0,0) = audience corner on the red side. worked out from the manual, measure on the real field
+    public static final double RED_FAR_CELL_X = 59.25;
+    public static final double RED_FAR_CELL_Y = 88.6;
+    public static final double RED_AUDIENCE_CELL_X = 59.25;
+    public static final double RED_AUDIENCE_CELL_Y = 55.4;
+    public static final double BLUE_FAR_CELL_X = 84.75;
+    public static final double BLUE_FAR_CELL_Y = 88.6;
+    public static final double BLUE_AUDIENCE_CELL_X = 84.75;
+    public static final double BLUE_AUDIENCE_CELL_Y = 55.4;
 
     // which cell is up when the match starts (manual 10.3.1)
     // the cell pointing at a flower starts down. double check on the field
@@ -55,7 +55,7 @@ public class Constants {
     // placeholder config names, change once the robot is wired
     public static final String SHOOTER_MOTOR_1_NAME = "shooterMotor1";
     public static final String SHOOTER_MOTOR_2_NAME = "shooterMotor2";
-    public static final String MOVER_SERVO_NAME = "flywheelMoverServo";
+    public static final String MOVER_SERVO_NAME = "flywheelShiftServo";
     public static final String HOOD_SERVO_NAME = "hoodServo";
 
     // goBILDA 5000 series, 28 ticks per motor turn
@@ -131,4 +131,35 @@ public class Constants {
 
     // moves smaller than this dont restart the wait (tracking makes tiny moves)
     public static final double TURRET_SETTLE_IGNORE_DEG = 2;
+
+    //AUTO TC3 (red spots, blue is the same turned around the middle of the field)
+
+    // red side robot. (x, y, heading degrees) in pedro inches
+    // start = back touching the far wall, facing the audience
+    public static final double[] TC3_START = {62.5, 135, 270};
+    public static final double[] TC3_SHOOT = {59, 126, 270};
+    public static final double[] TC3_GARDEN_IN = {36, 11, 180};
+    public static final double[] TC3_GARDEN_OUT = {12, 11, 180};
+    public static final double[] TC3_PARK = {12, 108, 180};
+
+    // control points that bend the garden paths around the hive (left lane)
+    public static final double[] TC3_TO_GARDEN_C1 = {12, 118};
+    public static final double[] TC3_TO_GARDEN_C2 = {16, 28};
+    public static final double[] TC3_FROM_GARDEN_C1 = {24, 26};
+    public static final double[] TC3_FROM_GARDEN_C2 = {12, 118};
+
+    // how long we wait at the shoot spot for the partner to tip the hive
+    public static final double TC3_TIP_WAIT_SEC = 5.0;
+
+    // how long the transfer runs to empty all 4 balls. time it for real
+    public static final double TC3_FEED_SEC = 2.0;
+
+    // shoot anyway if the shooter isnt ready after this long
+    public static final double TC3_READY_TIMEOUT_SEC = 1.5;
+
+    // past this match time after the first shots, skip the garden and park
+    public static final double TC3_SKIP_GARDEN_AFTER_SEC = 14.0;
+
+    // intake power while sweeping the garden
+    public static final double TC3_INTAKE_POWER = 1.0;
 }
