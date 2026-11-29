@@ -20,7 +20,11 @@ public class IntakeSubsystem {
     public void init(HardwareMap hwMap) {
         // Flip this motor's direction here if positive power spits balls out.
         intakeMotor = hwMap.tryGet(DcMotorEx.class, Constants.INTAKE_MOTOR_NAME);
-        if (intakeMotor != null) intakeMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        if (intakeMotor != null) {
+            intakeMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+            intakeMotor.setDirection(Constants.INTAKE_REVERSED
+                    ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
+        }
         stop();
     }
 
@@ -48,6 +52,11 @@ public class IntakeSubsystem {
 
     public void stop() {
         setPower(0.0);
+    }
+
+    // false = intake motor missing from the config
+    public boolean isConnected() {
+        return intakeMotor != null;
     }
 
     public double getPower() {

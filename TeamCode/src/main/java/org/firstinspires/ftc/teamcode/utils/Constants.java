@@ -21,6 +21,15 @@ public class Constants {
     public static final String TRANSFER_SERVO_1_NAME = "transferServo1";
     public static final String TRANSFER_SERVO_2_NAME = "transferServo2";
 
+    //MOTOR DIRECTIONS (flip one if it spins the wrong way)
+
+    public static final boolean FRONT_LEFT_REVERSED = true;
+    public static final boolean BACK_LEFT_REVERSED = true;
+    public static final boolean FRONT_RIGHT_REVERSED = false;
+    public static final boolean BACK_RIGHT_REVERSED = false;
+    public static final boolean INTAKE_REVERSED = false;
+    public static final boolean TRANSFER_REVERSED = false;
+
     //TELEOP
 
     // sticks smaller than this count as 0

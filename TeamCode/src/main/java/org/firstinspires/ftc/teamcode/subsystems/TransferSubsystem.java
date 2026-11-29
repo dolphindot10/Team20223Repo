@@ -34,7 +34,11 @@ public class TransferSubsystem {
         gripServo1 = hwMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_1_NAME);
         gripServo2 = hwMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_2_NAME);
 
-        if (transferMotor != null) transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        if (transferMotor != null) {
+            transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+            transferMotor.setDirection(Constants.TRANSFER_REVERSED
+                    ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
+        }
 
         // The grip servos are assumed to face each other, so one is mirrored.
         // If they move the same way instead of squeezing together, change this to FORWARD.
@@ -137,6 +141,12 @@ public class TransferSubsystem {
 
     private void runMotor(double power) {
         if (transferMotor != null) transferMotor.setPower(power);
+    }
+
+    // just the motor, no spindexer or grip. for manual driving
+    public void runManual(double power) {
+        state = State.IDLE;
+        runMotor(power);
     }
 
     // false = transfer motor missing from the config

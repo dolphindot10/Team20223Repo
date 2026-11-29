@@ -83,6 +83,12 @@ public class SpindexerSubsystem {
         return slot;
     }
 
+    // spin by hand. forgets any timed move
+    public void spin(double power) {
+        moveBy = 0;
+        setPower(power);
+    }
+
     public void stop() {
         position = estimate();
         moveBy = 0;

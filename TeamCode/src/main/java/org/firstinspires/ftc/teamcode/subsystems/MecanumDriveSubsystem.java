@@ -22,9 +22,11 @@ public class MecanumDriveSubsystem {
         motorBackLeft = hardwareMap.get(DcMotorEx.class, Constants.BACK_LEFT_MOTOR_NAME);
         motorBackRight = hardwareMap.get(DcMotorEx.class, Constants.BACK_RIGHT_MOTOR_NAME);
 
-        // Reverse both left-side motors (or swap to right-side if driving forward goes backward)
-        motorFrontLeft.setDirection(DcMotor.Direction.REVERSE);
-        motorBackLeft.setDirection(DcMotor.Direction.REVERSE);
+        // which wheels are flipped is set in Constants
+        motorFrontLeft.setDirection(direction(Constants.FRONT_LEFT_REVERSED));
+        motorBackLeft.setDirection(direction(Constants.BACK_LEFT_REVERSED));
+        motorFrontRight.setDirection(direction(Constants.FRONT_RIGHT_REVERSED));
+        motorBackRight.setDirection(direction(Constants.BACK_RIGHT_REVERSED));
 
         // Set all four motors to brake when power is 0
         motorFrontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -39,6 +41,10 @@ public class MecanumDriveSubsystem {
      */
     public void drive(double forward, double strafe, double rotate) {
         driveRobotCentric(-forward, -strafe, -rotate, LEGACY_MAX_SPEED);
+    }
+
+    private static DcMotor.Direction direction(boolean reversed) {
+        return reversed ? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD;
     }
 
     public void driveRobotCentric(double forward, double strafe, double rotate, double speedMultiplier) {

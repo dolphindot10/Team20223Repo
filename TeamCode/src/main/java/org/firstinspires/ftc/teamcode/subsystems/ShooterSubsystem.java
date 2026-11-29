@@ -134,6 +134,15 @@ public class ShooterSubsystem {
         return targetRpm;
     }
 
+    // each motor by itself, to spot one thats not doing its job
+    public double getMotor1Rpm() {
+        return motor1 == null ? 0 : ticksToRpm(Math.abs(motor1.getVelocity()));
+    }
+
+    public double getMotor2Rpm() {
+        return motor2 == null ? 0 : ticksToRpm(Math.abs(motor2.getVelocity()));
+    }
+
     // how fast the wheel is actually going, average of both motors
     public double getActualRpm() {
         if (!isConnected()) return 0;
