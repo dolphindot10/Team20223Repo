@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.SpindexerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.AimingHelper;
@@ -44,16 +45,19 @@ public class Auto_TC3 extends OpMode {
     TurretSubsystem turret = new TurretSubsystem();
     TransferSubsystem transfer = new TransferSubsystem();
     IntakeSubsystem intake = new IntakeSubsystem();
+    SpindexerSubsystem spindexer = new SpindexerSubsystem();
     AimingHelper aiming = new AimingHelper(true);
 
     boolean isRed = true;
     State state;
     ElapsedTime matchTimer = new ElapsedTime();
     ElapsedTime stateTimer = new ElapsedTime();
+    ElapsedTime ballTimer = new ElapsedTime(); // time spent on the current ball
     ElapsedTime loopTimer = new ElapsedTime();
 
-    // shooting has two parts: wait till ready, then feed
-    boolean feeding = false;
+    // counts balls as the spindexer moves to the next slot
+    int ballsShot = 0;
+    int lastSlot = 0;
     String shotNote = "";
 
     Path toShoot, toGarden, sweep, backToShoot, toPark;
@@ -68,6 +72,7 @@ public class Auto_TC3 extends OpMode {
         shooter.init(hardwareMap);
         turret.init(hardwareMap);
         transfer.init(hardwareMap);
+        spindexer.init(hardwareMap);
         intake.init(hardwareMap);
         turret.center();
 
@@ -174,6 +179,7 @@ public class Auto_TC3 extends OpMode {
                 break;
         }
 
+        spindexer.update();
         lastPose = pose;
 
         telemetry.addData("State", state);
@@ -195,34 +201,37 @@ public class Auto_TC3 extends OpMode {
         shooter.stop();
         transfer.stop();
         intake.stop();
+        spindexer.stop();
     }
 
-    // waits till the shot is good, then feeds all the balls
-    // returns true when its done (shot or skipped)
+    // shoots one slot at a time until all of them are out or we run out of time
+    // returns true when its done
     boolean shoot(double distance) {
-        if (!feeding) {
-            boolean canHit = shooter.inRange(distance) && turret.isReachable();
-            boolean ready = canHit && shooter.isReady() && turret.isSettled();
-            boolean timedOut = stateTimer.seconds() >= Constants.TC3_READY_TIMEOUT_SEC;
+        boolean canHit = shooter.inRange(distance) && turret.isReachable();
+        boolean ready = canHit && shooter.isReady() && turret.isSettled();
+        boolean waitedLong = ballTimer.seconds() >= Constants.TC3_READY_TIMEOUT_SEC;
 
-            if (ready || (canHit && timedOut)) {
-                // start feeding. reuse the timer for how long we feed
-                shotNote = ready ? "shot when ready" : "shot on timeout, not fully ready";
-                transfer.feed();
-                feeding = true;
-                stateTimer.reset();
-            } else if (timedOut) {
-                // cant hit from here, dont waste the balls
-                shotNote = "skipped, out of range or turret cant reach";
-                return true;
-            }
-            return false;
+        // cant hit from here, dont waste the balls
+        if (!canHit && waitedLong) {
+            shotNote = "skipped, out of range or turret cant reach";
+            transfer.stop();
+            return true;
         }
 
-        // feeding, stop once the balls are out
-        if (stateTimer.seconds() >= Constants.TC3_FEED_SEC) {
+        // fire when ready, or anyway after waiting a while
+        transfer.update(spindexer, canHit, ready || waitedLong);
+
+        // slot moved on = a ball went out
+        if (spindexer.getSlot() != lastSlot) {
+            lastSlot = spindexer.getSlot();
+            ballsShot++;
+            ballTimer.reset();
+        }
+
+        if (ballsShot >= Constants.SPINDEXER_SLOTS || stateTimer.seconds() >= Constants.TC3_FEED_SEC) {
+            shotNote = "shot " + ballsShot + " balls";
             transfer.stop();
-            feeding = false;
+            spindexer.goToIntake();
             return true;
         }
         return false;
@@ -232,7 +241,9 @@ public class Auto_TC3 extends OpMode {
     void goTo(State next, Path path) {
         state = next;
         stateTimer.reset();
-        feeding = false;
+        ballTimer.reset();
+        ballsShot = 0;
+        lastSlot = spindexer.getSlot();
         if (path != null) follower.follow(path);
     }
 

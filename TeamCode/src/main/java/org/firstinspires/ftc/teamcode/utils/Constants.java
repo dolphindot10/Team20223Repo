@@ -3,6 +3,60 @@ package org.firstinspires.ftc.teamcode.utils;
 // numbers we might need to change go here
 public class Constants {
 
+    //CONFIG NAMES (match the driver hub exactly)
+
+    // control hub
+    public static final String BACK_RIGHT_MOTOR_NAME = "back_right_motor";
+    public static final String INTAKE_MOTOR_NAME = "intake_motor";
+
+    // expansion hub
+    public static final String FRONT_LEFT_MOTOR_NAME = "front_left_motor";
+    public static final String FRONT_RIGHT_MOTOR_NAME = "front_right_motor";
+    public static final String BACK_LEFT_MOTOR_NAME = "back_left_motor";
+    public static final String TRANSFER_MOTOR_NAME = "transfer_motor";
+    public static final String SPINDEXER_SERVO_1_NAME = "spindex_1_servo";
+    public static final String SPINDEXER_SERVO_2_NAME = "spindex_2_servo";
+
+    // not in the config yet, the code skips these until they are
+    public static final String TRANSFER_SERVO_1_NAME = "transferServo1";
+    public static final String TRANSFER_SERVO_2_NAME = "transferServo2";
+
+    //TELEOP
+
+    // sticks smaller than this count as 0
+    public static final double STICK_DEADBAND = 0.05;
+
+    // drive speed while holding the slow button
+    public static final double SLOW_DRIVE_SPEED = 0.35;
+
+    // how far the turret goes at full stick in manual
+    public static final double TURRET_MANUAL_DEG = 90;
+
+    // where teleop thinks it starts if no auto ran first (x, y, heading degrees)
+    public static final double[] TELEOP_START = {72, 24, 0};
+
+    // flywheel speed when its on but we're not auto aiming
+    public static final double BASE_SHOOTER_RPM = 2000;
+
+    //SPINDEXER (continuous rotation servos, so everything is timed)
+
+    public static final int SPINDEXER_SLOTS = 4;
+
+    // low until we know nothing binds
+    public static final double SPINDEXER_POWER = 0.3;
+
+    // seconds to move one slot at that power. time it in TeleOp_Calibration
+    public static final double SPINDEXER_SEC_PER_SLOT = 0.4;
+
+    // how many slots from the intake spot to the transfer spot
+    public static final double SPINDEXER_TRANSFER_OFFSET_SLOTS = 2;
+
+    // wait after stopping before we trust it
+    public static final double SPINDEXER_SETTLE_SEC = 0.15;
+
+    // flip if next slot turns the wrong way
+    public static final boolean SPINDEXER_REVERSED = false;
+
     //VISION (Limelight)
 
     // pipeline 6 is the apriltag one
@@ -52,11 +106,22 @@ public class Constants {
 
     //SHOOTER
 
-    // placeholder config names, change once the robot is wired
-    public static final String SHOOTER_MOTOR_1_NAME = "shooterMotor1";
-    public static final String SHOOTER_MOTOR_2_NAME = "shooterMotor2";
+    // 1 = left, 2 = right. both on the control hub
+    public static final String SHOOTER_MOTOR_1_NAME = "left_turret_motor";
+    public static final String SHOOTER_MOTOR_2_NAME = "right_turret_motor";
+
+    // not in the config yet
     public static final String MOVER_SERVO_NAME = "flywheelShiftServo";
     public static final String HOOD_SERVO_NAME = "hoodServo";
+
+    // both false matches what the rpm test was left at
+    // if the motors fight each other, set ONE of these true
+    public static final boolean SHOOTER_MOTOR_1_REVERSED = false;
+    public static final boolean SHOOTER_MOTOR_2_REVERSED = false;
+
+    // hood spots for dpad up / down
+    public static final double HOOD_UP_POS = 0.75;
+    public static final double HOOD_DOWN_POS = 0.25;
 
     // goBILDA 5000 series, 28 ticks per motor turn
     public static final double SHOOTER_TICKS_PER_REV = 28;
@@ -79,8 +144,10 @@ public class Constants {
     public static final double IDLE_RPM = 0;
 
     // mover servo spots for each ball size. find by nudging in the tuning opmode
-    public static final double MOVER_POLLEN_POS = 0.5;
-    public static final double MOVER_NECTAR_POS = 0.5;
+    // guessed from the old X/Y buttons, swap if backwards
+    public static final double MOVER_POLLEN_POS = 0.1;
+    public static final double MOVER_NECTAR_POS = 0.9;
+    // POLLEN ONLY: mover just stays at MOVER_POLLEN_POS, NECTAR_POS can go
 
     // hood is moved by hand right now, so this stays off
     public static final boolean USE_HOOD = false;
@@ -95,6 +162,7 @@ public class Constants {
     public static final double[] POLLEN_DISTANCES = {36, 48, 60, 72, 96, 120};
     public static final double[] POLLEN_RPM = {2600, 2800, 3000, 3250, 3700, 4150};
 
+    // POLLEN ONLY: delete the two nectar lines and NECTAR_HOOD
     public static final double[] NECTAR_DISTANCES = {36, 48, 60, 72, 96, 120};
     public static final double[] NECTAR_RPM = {2600, 2800, 3000, 3250, 3700, 4150};
 
@@ -151,8 +219,8 @@ public class Constants {
     // how long we wait at the shoot spot for the partner to tip the hive
     public static final double TC3_TIP_WAIT_SEC = 5.0;
 
-    // how long the transfer runs to empty all 4 balls. time it for real
-    public static final double TC3_FEED_SEC = 2.0;
+    // give up shooting after this long. 4 balls, one slot at a time
+    public static final double TC3_FEED_SEC = 8.0;
 
     // shoot anyway if the shooter isnt ready after this long
     public static final double TC3_READY_TIMEOUT_SEC = 1.5;

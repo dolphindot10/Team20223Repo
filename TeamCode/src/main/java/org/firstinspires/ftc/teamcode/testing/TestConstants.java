@@ -7,8 +7,8 @@ public class TestConstants {
     //SHOOTER TEST
 
     // config names on the driver hub, change them to match
-    public static final String SHOOTER_LEFT_MOTOR_NAME = "shooterLeftMotor";
-    public static final String SHOOTER_RIGHT_MOTOR_NAME = "shooterRightMotor";
+    public static final String SHOOTER_LEFT_MOTOR_NAME = "left_turret_motor";
+    public static final String SHOOTER_RIGHT_MOTOR_NAME = "right_turret_motor";
 
     // which way the right motor starts. triangle in the rpm test flips it
     // once you know the right way, set it here

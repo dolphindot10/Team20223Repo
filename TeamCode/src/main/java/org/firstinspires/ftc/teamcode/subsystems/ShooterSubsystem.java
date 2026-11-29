@@ -17,7 +17,7 @@ public class ShooterSubsystem {
     private DcMotorEx motor1;
     private DcMotorEx motor2;
     private Servo mover;
-    private Servo hood; // stays null when USE_HOOD is off
+    private Servo hood; // null if not in the config
 
     // one set of tables per ball size
     private LookupTable pollenRpm;
@@ -30,27 +30,30 @@ public class ShooterSubsystem {
     private int readyLoops = 0;
 
     public void init(HardwareMap hwMap) {
-        motor1 = hwMap.get(DcMotorEx.class, Constants.SHOOTER_MOTOR_1_NAME);
-        motor2 = hwMap.get(DcMotorEx.class, Constants.SHOOTER_MOTOR_2_NAME);
-        mover = hwMap.get(Servo.class, Constants.MOVER_SERVO_NAME);
+        // tryGet = null instead of crashing if its not in the config
+        motor1 = hwMap.tryGet(DcMotorEx.class, Constants.SHOOTER_MOTOR_1_NAME);
+        motor2 = hwMap.tryGet(DcMotorEx.class, Constants.SHOOTER_MOTOR_2_NAME);
+        mover = hwMap.tryGet(Servo.class, Constants.MOVER_SERVO_NAME);
+        hood = hwMap.tryGet(Servo.class, Constants.HOOD_SERVO_NAME);
 
-        // motors face each other on the shaft so one spins backwards
-        // if they fight on the bench, swap which one is reversed
-        motor2.setDirection(DcMotorSimple.Direction.REVERSE);
+        // which motor spins backwards is set in Constants
+        if (motor1 != null) motor1.setDirection(Constants.SHOOTER_MOTOR_1_REVERSED
+                ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
+        if (motor2 != null) motor2.setDirection(Constants.SHOOTER_MOTOR_2_REVERSED
+                ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
 
         // velocity mode needs the encoder plugged in on BOTH motors
         PIDFCoefficients pidf = new PIDFCoefficients(
                 Constants.SHOOTER_P, Constants.SHOOTER_I, Constants.SHOOTER_D, Constants.SHOOTER_F);
         for (DcMotorEx m : new DcMotorEx[]{motor1, motor2}) {
+            if (m == null) continue;
             m.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             m.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             m.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); // coast, dont brake a heavy wheel
         }
 
-        if (Constants.USE_HOOD) {
-            hood = hwMap.get(Servo.class, Constants.HOOD_SERVO_NAME);
-        }
+        if (hood != null) hood.setPosition(Constants.HOOD_DOWN_POS);
 
         // crashes right here if a table is set up wrong, not mid match
         pollenRpm = new LookupTable(Constants.POLLEN_DISTANCES, Constants.POLLEN_RPM);
@@ -59,17 +62,29 @@ public class ShooterSubsystem {
         nectarHood = new LookupTable(Constants.NECTAR_DISTANCES, Constants.NECTAR_HOOD);
 
         setNectar(false);
+        // POLLEN ONLY: no setNectar, no nectar tables, no mover buttons
+        // mover.setPosition(Constants.MOVER_POLLEN_POS);
+    }
+
+    // false = a flywheel motor is missing from the config
+    public boolean isConnected() {
+        return motor1 != null && motor2 != null;
+    }
+
+    // hood by hand (dpad). does nothing without a hood servo
+    public void setHoodPosition(double position) {
+        if (hood != null) hood.setPosition(position);
     }
 
     // pick which ball we're shooting. moves the mover to fit it
     public void setNectar(boolean isNectar) {
         nectar = isNectar;
-        mover.setPosition(isNectar ? Constants.MOVER_NECTAR_POS : Constants.MOVER_POLLEN_POS);
+        if (mover != null) mover.setPosition(isNectar ? Constants.MOVER_NECTAR_POS : Constants.MOVER_POLLEN_POS);
     }
 
     // move the mover anywhere. only for finding the pollen/nectar spots
     public void setMoverPosition(double position) {
-        mover.setPosition(position);
+        if (mover != null) mover.setPosition(position);
     }
 
     public boolean isNectar() {
@@ -78,6 +93,7 @@ public class ShooterSubsystem {
 
     // the rpm table for the ball we have right now
     private LookupTable rpmTable() {
+        // POLLEN ONLY: return pollenRpm;
         return nectar ? nectarRpm : pollenRpm;
     }
 
@@ -95,7 +111,7 @@ public class ShooterSubsystem {
     public void aimAt(double distance) {
         setRpm(rpmTable().get(distance));
 
-        if (hood != null) {
+        if (Constants.USE_HOOD && hood != null) {
             LookupTable hoodTable = nectar ? nectarHood : pollenHood;
             hood.setPosition(hoodTable.get(distance));
         }
@@ -110,8 +126,8 @@ public class ShooterSubsystem {
     public void setRpm(double rpm) {
         targetRpm = rpm;
         double ticksPerSec = rpmToTicks(rpm);
-        motor1.setVelocity(ticksPerSec);
-        motor2.setVelocity(ticksPerSec);
+        if (motor1 != null) motor1.setVelocity(ticksPerSec);
+        if (motor2 != null) motor2.setVelocity(ticksPerSec);
     }
 
     public double getTargetRpm() {
@@ -120,6 +136,7 @@ public class ShooterSubsystem {
 
     // how fast the wheel is actually going, average of both motors
     public double getActualRpm() {
+        if (!isConnected()) return 0;
         double avg = (Math.abs(motor1.getVelocity()) + Math.abs(motor2.getVelocity())) / 2.0;
         return ticksToRpm(avg);
     }

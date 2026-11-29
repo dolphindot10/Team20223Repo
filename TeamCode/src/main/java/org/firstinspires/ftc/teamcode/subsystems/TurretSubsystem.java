@@ -18,7 +18,8 @@ public class TurretSubsystem {
     private long settledAtMs = 0;
 
     public void init(HardwareMap hwMap) {
-        servo = hwMap.get(ServoImplEx.class, Constants.TURRET_SERVO_NAME);
+        servo = hwMap.tryGet(ServoImplEx.class, Constants.TURRET_SERVO_NAME);
+        if (servo == null) return; // not in the config yet
 
         // 5 turn servo only uses all 5 turns with the wider pulse range
         servo.setPwmRange(new PwmControl.PwmRange(Constants.TURRET_PWM_MIN_US, Constants.TURRET_PWM_MAX_US));
@@ -38,7 +39,7 @@ public class TurretSubsystem {
         }
 
         targetDeg = clamped;
-        servo.setPosition(Constants.TURRET_CENTER_POS + clamped * Constants.TURRET_POS_PER_DEG);
+        if (servo != null) servo.setPosition(Constants.TURRET_CENTER_POS + clamped * Constants.TURRET_POS_PER_DEG);
     }
 
     // straight ahead
@@ -48,12 +49,17 @@ public class TurretSubsystem {
 
     // put the servo anywhere. only for finding TURRET_CENTER_POS
     public void setServoPosition(double position) {
-        servo.setPosition(position);
+        if (servo != null) servo.setPosition(position);
     }
 
     // where we last told the servo to go (0 to 1)
     public double getServoPosition() {
-        return servo.getPosition();
+        return servo == null ? 0 : servo.getPosition();
+    }
+
+    // false = no turret servo in the config
+    public boolean isConnected() {
+        return servo != null;
     }
 
     public double getTargetDeg() {

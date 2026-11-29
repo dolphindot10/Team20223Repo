@@ -18,14 +18,14 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     //DRIVETRAIN
-    // placeholder names until the robot is wired
+    // names from the driver hub
     public static MecanumConfig drivetrainConfig = new MecanumConfig(
             c -> {
                 // has to match the config on the phone exactly
-                c.frontLeftName.set("motor_front_left");
-                c.backLeftName.set("motor_back_left");
-                c.frontRightName.set("motor_front_right");
-                c.backRightName.set("motor_back_right");
+                c.frontLeftName.set("front_left_motor");
+                c.backLeftName.set("back_left_motor");
+                c.frontRightName.set("front_right_motor");
+                c.backRightName.set("back_right_motor");
 
                 // right side reversed same as drive code  MecanumTuner checks this
                 c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
