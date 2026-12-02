@@ -4,6 +4,11 @@ package org.firstinspires.ftc.teamcode.testing;
 // the real robot code uses utils/Constants instead
 public class TestConstants {
 
+    //DRIVETRAIN TEST
+
+    // power for the one wheel spin buttons. dpad up/down changes it
+    public static final double WHEEL_TEST_POWER = 0.3;
+
     //SHOOTER TEST
 
     // config names on the driver hub, change them to match

@@ -17,10 +17,12 @@ public class MecanumDriveSubsystem {
     private DcMotorEx motorBackRight;
 
     public void init(HardwareMap hardwareMap) {
-        motorFrontLeft = hardwareMap.get(DcMotorEx.class, Constants.FRONT_LEFT_MOTOR_NAME);
-        motorFrontRight = hardwareMap.get(DcMotorEx.class, Constants.FRONT_RIGHT_MOTOR_NAME);
-        motorBackLeft = hardwareMap.get(DcMotorEx.class, Constants.BACK_LEFT_MOTOR_NAME);
-        motorBackRight = hardwareMap.get(DcMotorEx.class, Constants.BACK_RIGHT_MOTOR_NAME);
+        // tryGet = null instead of crashing if its not in the config
+        motorFrontLeft = hardwareMap.tryGet(DcMotorEx.class, Constants.FRONT_LEFT_MOTOR_NAME);
+        motorFrontRight = hardwareMap.tryGet(DcMotorEx.class, Constants.FRONT_RIGHT_MOTOR_NAME);
+        motorBackLeft = hardwareMap.tryGet(DcMotorEx.class, Constants.BACK_LEFT_MOTOR_NAME);
+        motorBackRight = hardwareMap.tryGet(DcMotorEx.class, Constants.BACK_RIGHT_MOTOR_NAME);
+        if (!isConnected()) return;
 
         // which wheels are flipped is set in Constants
         motorFrontLeft.setDirection(direction(Constants.FRONT_LEFT_REVERSED));
@@ -33,6 +35,12 @@ public class MecanumDriveSubsystem {
         motorFrontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         motorBackLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         motorBackRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+    }
+
+    // false = a drive motor is missing from the config
+    public boolean isConnected() {
+        return motorFrontLeft != null && motorFrontRight != null
+                && motorBackLeft != null && motorBackRight != null;
     }
 
     /**
@@ -48,6 +56,7 @@ public class MecanumDriveSubsystem {
     }
 
     public void driveRobotCentric(double forward, double strafe, double rotate, double speedMultiplier) {
+        if (!isConnected()) return;
         double frontLeftPower = forward + strafe + rotate;
         double frontRightPower = forward - strafe - rotate;
         double backLeftPower = forward - strafe + rotate;
@@ -83,7 +92,18 @@ public class MecanumDriveSubsystem {
         driveRobotCentric(rotForward, rotStrafe, rotate, speedMultiplier);
     }
 
+    // spins just one wheel, the rest stay off. only for the drivetrain test
+    // 0 = front left, 1 = front right, 2 = back left, 3 = back right
+    public void testWheel(int wheel, double power) {
+        if (!isConnected()) return;
+        motorFrontLeft.setPower(wheel == 0 ? power : 0);
+        motorFrontRight.setPower(wheel == 1 ? power : 0);
+        motorBackLeft.setPower(wheel == 2 ? power : 0);
+        motorBackRight.setPower(wheel == 3 ? power : 0);
+    }
+
     public void stop() {
+        if (!isConnected()) return;
         motorFrontLeft.setPower(0);
         motorFrontRight.setPower(0);
         motorBackLeft.setPower(0);
