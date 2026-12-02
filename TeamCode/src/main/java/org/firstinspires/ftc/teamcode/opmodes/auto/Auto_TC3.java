@@ -76,8 +76,16 @@ public class Auto_TC3 extends OpMode {
         intake.init(hardwareMap);
         turret.center();
 
-        follower = org.firstinspires.ftc.teamcode.pedro.Constants.create(hardwareMap);
+        // if pedro cant start (like no pinpoint in the config), show why instead of crashing
+        try {
+            follower = org.firstinspires.ftc.teamcode.pedro.Constants.create(hardwareMap);
+        } catch (Exception e) {
+            follower = null;
+            pedroError = e.getMessage();
+        }
     }
+
+    String pedroError = null;
 
     @Override
     public void init_loop() {
@@ -90,6 +98,7 @@ public class Auto_TC3 extends OpMode {
 
         telemetry.addData("Alliance", isRed ? "RED (X = blue)" : "BLUE (B = red)");
         telemetry.addData("Pedro", follower == null ? "NOT SET UP, auto wont move" : "ok");
+        if (pedroError != null) telemetry.addData("Why", pedroError);
         telemetry.addLine("put the robot on the far wall start spot");
         telemetry.update();
     }
