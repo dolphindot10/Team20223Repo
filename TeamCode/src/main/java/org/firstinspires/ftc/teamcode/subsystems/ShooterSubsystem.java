@@ -10,13 +10,14 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.LookupTable;
 
-// flywheel (2 motors on one shaft), the mover servo, and the hood
+// flywheel (2 motors on one shaft), the 2 mover servos, and the hood
 // looks up how fast to spin from how far away the hive is
 public class ShooterSubsystem {
 
     private DcMotorEx motor1;
     private DcMotorEx motor2;
-    private Servo mover;
+    private Servo mover1;
+    private Servo mover2;
     private Servo hood; // null if not in the config
 
     // one set of tables per ball size
@@ -33,7 +34,9 @@ public class ShooterSubsystem {
         // tryGet = null instead of crashing if its not in the config
         motor1 = hwMap.tryGet(DcMotorEx.class, Constants.SHOOTER_MOTOR_1_NAME);
         motor2 = hwMap.tryGet(DcMotorEx.class, Constants.SHOOTER_MOTOR_2_NAME);
-        mover = hwMap.tryGet(Servo.class, Constants.MOVER_SERVO_NAME);
+        mover1 = hwMap.tryGet(Servo.class, Constants.MOVER_SERVO_1_NAME);
+        mover2 = hwMap.tryGet(Servo.class, Constants.MOVER_SERVO_2_NAME);
+        if (mover2 != null && Constants.MOVER_SERVO_2_REVERSED) mover2.setDirection(Servo.Direction.REVERSE);
         hood = hwMap.tryGet(Servo.class, Constants.HOOD_SERVO_NAME);
 
         // which motor spins backwards is set in Constants
@@ -53,7 +56,7 @@ public class ShooterSubsystem {
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); // coast, dont brake a heavy wheel
         }
 
-        if (hood != null) hood.setPosition(Constants.HOOD_DOWN_POS);
+        setHoodPosition(Constants.HOOD_DOWN_POS);
 
         // crashes right here if a table is set up wrong, not mid match
         pollenRpm = new LookupTable(Constants.POLLEN_DISTANCES, Constants.POLLEN_RPM);
@@ -63,7 +66,7 @@ public class ShooterSubsystem {
 
         setNectar(false);
         // POLLEN ONLY: no setNectar, no nectar tables, no mover buttons
-        // mover.setPosition(Constants.MOVER_POLLEN_POS);
+        // setMoverPosition(Constants.MOVER_POLLEN_POS);
     }
 
     // false = a flywheel motor is missing from the config
@@ -71,20 +74,22 @@ public class ShooterSubsystem {
         return motor1 != null && motor2 != null;
     }
 
-    // hood by hand (dpad). does nothing without a hood servo
+    // hood by hand (dpad). does nothing until USE_HOOD is on
     public void setHoodPosition(double position) {
-        if (hood != null) hood.setPosition(position);
+        if (Constants.USE_HOOD && hood != null) hood.setPosition(position);
     }
 
     // pick which ball we're shooting. moves the mover to fit it
     public void setNectar(boolean isNectar) {
         nectar = isNectar;
-        if (mover != null) mover.setPosition(isNectar ? Constants.MOVER_NECTAR_POS : Constants.MOVER_POLLEN_POS);
+        setMoverPosition(isNectar ? Constants.MOVER_NECTAR_POS : Constants.MOVER_POLLEN_POS);
     }
 
-    // move the mover anywhere. only for finding the pollen/nectar spots
+    // does nothing until USE_MOVER is on
     public void setMoverPosition(double position) {
-        if (mover != null) mover.setPosition(position);
+        if (!Constants.USE_MOVER || mover1 == null || mover2 == null) return;
+        mover1.setPosition(position);
+        mover2.setPosition(position);
     }
 
     public boolean isNectar() {

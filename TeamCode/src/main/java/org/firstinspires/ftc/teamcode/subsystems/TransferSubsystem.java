@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
-/** Grips a ball from the spindexer with two servos, then a motor carries it into the shooter. */
+/** Grips a ball from the spindexer with a servo, then a motor carries it into the shooter. */
 public class TransferSubsystem {
 
     public enum State { IDLE, INDEXING, GRIPPING, FEEDING, RELEASING }
@@ -21,8 +21,7 @@ public class TransferSubsystem {
     public static double RELEASE_SEC = 0.25;
 
     private DcMotorEx transferMotor;
-    private Servo gripServo1;
-    private Servo gripServo2;
+    private Servo gripServo;
 
     private State state = State.IDLE;
     private boolean ballFed = false;
@@ -31,8 +30,7 @@ public class TransferSubsystem {
     public void init(HardwareMap hwMap) {
         // tryGet = null instead of crashing if its not in the config
         transferMotor = hwMap.tryGet(DcMotorEx.class, Constants.TRANSFER_MOTOR_NAME);
-        gripServo1 = hwMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_1_NAME);
-        gripServo2 = hwMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_2_NAME);
+        gripServo = hwMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_NAME);
 
         if (transferMotor != null) {
             transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -40,11 +38,7 @@ public class TransferSubsystem {
                     ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
         }
 
-        // The grip servos are assumed to face each other, so one is mirrored.
-        // If they move the same way instead of squeezing together, change this to FORWARD.
-        if (gripServo1 != null) gripServo1.setDirection(Servo.Direction.FORWARD);
-        if (gripServo2 != null) gripServo2.setDirection(Servo.Direction.REVERSE);
-        // POLLEN ONLY: if the grip is fixed for one ball size, drop both servos
+        // POLLEN ONLY: if the grip is fixed for one ball size, drop the servo
         // and have grip() and release() only run the motor
 
         stop();
@@ -135,8 +129,7 @@ public class TransferSubsystem {
     }
 
     private void setGrip(double pos) {
-        if (gripServo1 != null) gripServo1.setPosition(pos);
-        if (gripServo2 != null) gripServo2.setPosition(pos);
+        if (Constants.USE_TRANSFER_SERVO && gripServo != null) gripServo.setPosition(pos);
     }
 
     private void runMotor(double power) {

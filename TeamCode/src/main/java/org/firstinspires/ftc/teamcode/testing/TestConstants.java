@@ -22,6 +22,41 @@ public class TestConstants {
     // goBILDA 5000 series, 28 ticks per motor turn
     public static final double TICKS_PER_REV = 28;
 
+    // servo names on the driver hub, change them to match
+    // the mover is the thing that slides the wheels for pollen or nectar
+    public static final String HOOD_SERVO_NAME = "hoodServo";
+    public static final String MOVER_SERVO_1_NAME = "moverServo1";
+    public static final String MOVER_SERVO_2_NAME = "moverServo2";
+
+    // slides the transfer wheels in or out to fit the ball
+    public static final String TRANSFER_SERVO_NAME = "transferServo";
+
+    // they face each other so one is flipped. if they fight change this
+    public static final boolean MOVER_2_REVERSED = true;
+
+    // where a servo goes the first time you move it
+    public static final double SERVO_START_POS = 0.5;
+
+    // tiny on purpose, the hood servo can turn 5 times
+    public static final double HOOD_STEP = 0.005;
+    // how far the mover goes per loop with the stick all the way
+    public static final double MOVER_STEP = 0.002;
+
+    // transfer motor power while feeding
+    public static final double FEED_POWER = 0.35;
+
+    // transfer servo spot for each ball. NaN = not found yet, it wont move
+    // find them in TeleOp_ShooterFeedTest then type them here
+    public static final double TRANSFER_POLLEN_POS = Double.NaN;
+    public static final double TRANSFER_NECTAR_POS = Double.NaN;
+    public static final double TRANSFER_STEP = 0.002;
+
+    // where to park, A to H. distance is robot center to the red audience cell
+    public static final String[] SPOT_NAMES = {
+            "middle of C2", "C2 and D2 line", "C1 and C2 line", "B1 and B2 line",
+            "middle of C1", "middle of B1", "A1 and B1 line", "middle of A1"};
+    public static final double[] SPOT_DISTANCES = {19.4, 23.2, 31.4, 39.1, 43.4, 49.2, 55.9, 64.2};
+
     // how much one d-pad press changes the rpm
     public static final double RPM_STEP = 100;
 

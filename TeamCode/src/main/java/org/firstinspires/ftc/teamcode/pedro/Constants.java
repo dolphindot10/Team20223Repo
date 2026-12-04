@@ -1,5 +1,10 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_LEFT_REVERSED;
+import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_RIGHT_REVERSED;
+import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_LEFT_REVERSED;
+import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_RIGHT_REVERSED;
+
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.controllers.Controller;
@@ -27,11 +32,11 @@ public class Constants {
                 c.frontRightName.set("front_right_motor");
                 c.backRightName.set("back_right_motor");
 
-                // right side reversed same as drive code  MecanumTuner checks this
-                c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
-                c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
-                c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
-                c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
+                // comes from utils/Constants MOTOR DIRECTIONS, only change it there
+                c.frontLeftDirection.set(FRONT_LEFT_REVERSED ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
+                c.backLeftDirection.set(BACK_LEFT_REVERSED ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
+                c.frontRightDirection.set(FRONT_RIGHT_REVERSED ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
+                c.backRightDirection.set(BACK_RIGHT_REVERSED ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
             }
     );
 

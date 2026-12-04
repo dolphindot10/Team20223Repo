@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 // triangle = both / servo 1 only / servo 2 only
 // square = flip servo 2 direction
 // dpad up/down = power +/-0.1
+// cross = move exactly one slot using the axon wire
 @TeleOp(name = "TeleOp_SpindexerTest", group = "Testing")
 public class TeleOp_SpindexerTest extends OpMode {
 
@@ -24,6 +25,8 @@ public class TeleOp_SpindexerTest extends OpMode {
     boolean lastSquare = false;
     boolean lastUp = false;
     boolean lastDown = false;
+    boolean lastCross = false;
+    double lastCommand = 0;
 
     @Override
     public void init() {
@@ -50,7 +53,14 @@ public class TeleOp_SpindexerTest extends OpMode {
         double command = 0;
         if (gamepad1.dpad_right) command = power;
         if (gamepad1.dpad_left) command = -power;
-        spindexer.testSpin(mode, command);
+        if (command != 0 || lastCommand != 0) spindexer.testSpin(mode, command);
+        lastCommand = command;
+        if (gamepad1.cross && !lastCross) {
+            spindexer.next();
+            spindexer.goToIntake();
+        }
+        lastCross = gamepad1.cross;
+        spindexer.update();
 
         show(command);
     }
@@ -62,6 +72,10 @@ public class TeleOp_SpindexerTest extends OpMode {
         telemetry.addData("Servo 2 (square)", spindexer.isServo2Reversed() ? "REVERSED" : "forward");
         telemetry.addData("Power (dpad up/down)", "%.1f", power);
         telemetry.addData("Sending", "%.1f  (hold dpad left/right)", command);
+        telemetry.addData("Position (slots)", "%.2f  (spin right = goes up)", spindexer.getPosition());
+        telemetry.addData("Axon wire (cross = 1 slot)", spindexer.hasPosition() ? "ok"
+                : spindexer.getProblem() != null ? spindexer.getProblem() : "NOT IN CONFIG");
+        telemetry.addData("Analog 0 / 2 volts", "%.2f / %.2f", spindexer.getAnalog0(), spindexer.getAnalog2());
         if (mode == 0 && !(spindexer.hasServo1() && spindexer.hasServo2())) {
             telemetry.addLine("BOTH mode needs both servos in the config");
         }

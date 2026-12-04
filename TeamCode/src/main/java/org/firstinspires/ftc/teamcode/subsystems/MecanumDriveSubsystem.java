@@ -51,6 +51,16 @@ public class MecanumDriveSubsystem {
         driveRobotCentric(-forward, -strafe, -rotate, LEGACY_MAX_SPEED);
     }
 
+    // config names that werent found, so you know which one to fix
+    public String missingMotors() {
+        String missing = "";
+        if (motorFrontLeft == null) missing += Constants.FRONT_LEFT_MOTOR_NAME + " ";
+        if (motorFrontRight == null) missing += Constants.FRONT_RIGHT_MOTOR_NAME + " ";
+        if (motorBackLeft == null) missing += Constants.BACK_LEFT_MOTOR_NAME + " ";
+        if (motorBackRight == null) missing += Constants.BACK_RIGHT_MOTOR_NAME + " ";
+        return missing.trim();
+    }
+
     private static DcMotor.Direction direction(boolean reversed) {
         return reversed ? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD;
     }

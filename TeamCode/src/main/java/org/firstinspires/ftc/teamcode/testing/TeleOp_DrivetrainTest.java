@@ -67,7 +67,8 @@ public class TeleOp_DrivetrainTest extends OpMode {
 
     private void show(double forward, double strafe, double rotate, String spinning) {
         if (!drive.isConnected()) {
-            telemetry.addLine("MISSING: a drive motor, check the names in the config");
+            telemetry.addLine("MISSING from the config: " + drive.missingMotors());
+            telemetry.addLine("names have to match exactly, then save and activate the config");
         }
         telemetry.addData("Sticks", "fwd %.2f  strafe %.2f  turn %.2f", forward, strafe, rotate);
         telemetry.addData("Slow (right bumper)", gamepad1.right_bumper ? "ON" : "off");

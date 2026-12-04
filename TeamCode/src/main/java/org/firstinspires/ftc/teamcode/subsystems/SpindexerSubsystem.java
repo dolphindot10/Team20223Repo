@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -8,14 +9,26 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
-// 4 slot spindexer. two servos on one gear so both ALWAYS get the same power
-// goBILDA continuous rotation = no position, so we move by time
-// put slot 1 at the intake by hand before INIT, and expect it to drift
+// 4 slot spindexer. two axons on one gear so both ALWAYS get the same power
+// moves to a slot using the axon position wire. if that fails it moves by time
+// put slot 1 at the intake by hand before INIT
 // started from arya's version, same method names so the transfer still works
 public class SpindexerSubsystem {
 
     private CRServo servo1;
     private CRServo servo2;
+    private AnalogInput analog0; // axon position wires
+    private AnalogInput analog2;
+    private AnalogInput sensor; // the one we use, they turn together
+
+    // position wire tracking, in total servo degrees since INIT
+    private double servoDeg = 0;
+    private double lastRawDeg = 0;
+    private boolean seeking = false;
+    private double targetDeg = 0;
+    private double targetSlot = 0;
+    private double startError = 0;
+    private String problem = null; // why we gave up on the wire
 
     private int slot = 0;
     private boolean reversed2 = Constants.SPINDEXER_SERVO_2_REVERSED;
@@ -31,6 +44,9 @@ public class SpindexerSubsystem {
         servo1 = hwMap.tryGet(CRServo.class, Constants.SPINDEXER_SERVO_1_NAME);
         servo2 = hwMap.tryGet(CRServo.class, Constants.SPINDEXER_SERVO_2_NAME);
 
+        analog0 = hwMap.tryGet(AnalogInput.class, Constants.SPINDEXER_ANALOG_0_NAME);
+        analog2 = hwMap.tryGet(AnalogInput.class, Constants.SPINDEXER_ANALOG_2_NAME);
+
         reversed2 = Constants.SPINDEXER_SERVO_2_REVERSED;
         if (servo1 != null) servo1.setDirection(direction(Constants.SPINDEXER_SERVO_1_REVERSED));
         if (servo2 != null) servo2.setDirection(direction(reversed2));
@@ -39,12 +55,40 @@ public class SpindexerSubsystem {
         position = 0;
         moveBy = 0;
         moveSec = 0;
+        seeking = false;
+        problem = null;
+        servoDeg = 0;
+        sensor = analog0 != null ? analog0 : analog2;
+        if (sensor != null) lastRawDeg = rawDeg();
         setPower(0);
+    }
+
+    // true if we know where it is from the axon wire
+    public boolean hasPosition() {
+        return sensor != null && problem == null;
+    }
+
+    public String getProblem() {
+        return problem;
+    }
+
+    // where it is in slots, 0 = slot 1 at the intake
+    public double getPosition() {
+        return position;
     }
 
     // false = a servo is missing from the config. dont run just one
     public boolean isConnected() {
         return servo1 != null && servo2 != null;
+    }
+
+    // volts on each axon wire, NaN if its not in the config
+    public double getAnalog0() {
+        return analog0 == null ? Double.NaN : analog0.getVoltage();
+    }
+
+    public double getAnalog2() {
+        return analog2 == null ? Double.NaN : analog2.getVoltage();
     }
 
     public boolean hasServo1() {
@@ -70,6 +114,7 @@ public class SpindexerSubsystem {
     // the other one gets turned fully off so it can be pushed around by the gear
     public void testSpin(int which, double power) {
         moveBy = 0;
+        seeking = false;
         if (which == 0) {
             enable(servo1);
             enable(servo2);
@@ -113,8 +158,13 @@ public class SpindexerSubsystem {
         moveTo(slot + Constants.SPINDEXER_TRANSFER_OFFSET_SLOTS);
     }
 
-    // call every loop, this is what stops the servos
+    // call every loop, this tracks the wire and stops the servos
     public void update() {
+        track();
+        if (seeking) {
+            seek();
+            return;
+        }
         if (moveBy == 0) return;
         if (moveTimer.seconds() >= moveSec) {
             setPower(0);
@@ -125,7 +175,7 @@ public class SpindexerSubsystem {
 
     // true once the move is done and had a moment to stop
     public boolean isSettled() {
-        return moveBy == 0 && moveTimer.seconds() >= moveSec + Constants.SPINDEXER_SETTLE_SEC;
+        return !seeking && moveBy == 0 && moveTimer.seconds() >= moveSec + Constants.SPINDEXER_SETTLE_SEC;
     }
 
     public int getSlot() {
@@ -135,17 +185,23 @@ public class SpindexerSubsystem {
     // spin by hand. forgets any timed move
     public void spin(double power) {
         moveBy = 0;
+        seeking = false;
         setPower(power);
     }
 
     public void stop() {
         position = estimate();
         moveBy = 0;
+        seeking = false;
         setPower(0);
     }
 
     private void moveTo(double target) {
         target = wrap(target);
+        if (hasPosition()) {
+            seekTo(target);
+            return;
+        }
 
         // already going there (or there)
         if (Math.abs(shortest(target - wrap(moveBy == 0 ? position : moveFrom + moveBy))) < 0.01) return;
@@ -156,6 +212,66 @@ public class SpindexerSubsystem {
         moveSec = Math.abs(moveBy) * Constants.SPINDEXER_SEC_PER_SLOT;
         moveTimer.reset();
         setPower(Math.signum(moveBy) * Constants.SPINDEXER_POWER);
+    }
+
+    private void seekTo(double target) {
+        if (seeking && target == targetSlot) return; // already on the way
+        track();
+        double error = shortest(target - position) * degPerSlot();
+        if (!seeking && Math.abs(error) <= Constants.SPINDEXER_TOLERANCE_DEG) return;
+        targetSlot = target;
+        targetDeg = servoDeg + error;
+        startError = Math.abs(error);
+        seeking = true;
+        moveTimer.reset();
+        moveSec = 0;
+        seek();
+    }
+
+    // push toward the target, slower as we get close
+    private void seek() {
+        double error = targetDeg - servoDeg;
+        if (Math.abs(error) <= Constants.SPINDEXER_TOLERANCE_DEG) {
+            finishSeek();
+        } else if (Math.abs(error) > startError + 40) {
+            problem = "axon wire reads BACKWARDS, flip SPINDEXER_ANALOG_REVERSED";
+            finishSeek();
+        } else if (moveTimer.seconds() > Constants.SPINDEXER_MOVE_TIMEOUT_SEC) {
+            problem = "didnt get there. jammed or axon wire unplugged";
+            finishSeek();
+        } else {
+            double power = Math.max(Constants.SPINDEXER_MIN_POWER,
+                    Math.min(Constants.SPINDEXER_MAX_POWER, Math.abs(error) * Constants.SPINDEXER_KP));
+            setPower(Math.signum(error) * power);
+        }
+    }
+
+    private void finishSeek() {
+        seeking = false;
+        setPower(0);
+        moveTimer.reset(); // settle time starts now
+        moveSec = 0;
+    }
+
+    // add up how far the servo turned since last loop
+    private void track() {
+        if (!hasPosition()) return;
+        double raw = rawDeg();
+        double change = raw - lastRawDeg;
+        if (change > 180) change -= 360; // wrapped past 360
+        if (change < -180) change += 360;
+        lastRawDeg = raw;
+        servoDeg += Constants.SPINDEXER_ANALOG_REVERSED ? -change : change;
+        position = wrap(servoDeg / degPerSlot());
+    }
+
+    // 0 to 3.3 volts is one servo turn
+    private double rawDeg() {
+        return sensor.getVoltage() / 3.3 * 360.0;
+    }
+
+    private double degPerSlot() {
+        return 360.0 / Constants.SPINDEXER_SLOTS / Constants.SPINDEXER_GEAR_RATIO;
     }
 
     // best guess of where it is right now
@@ -183,59 +299,6 @@ public class SpindexerSubsystem {
         servo2.setPower(power);
     }
 }
-
-/* ============================================================
-   IF WE SWITCH TO AN AXON SERVO (has a position wire)
-   - plug the analog wire into an analog port, name it spindexerAnalog
-   - add to utils/Constants:
-       SPINDEXER_ANALOG_NAME = "spindexerAnalog"
-       SPINDEXER_GEAR_RATIO = 3.0        spindexer turns per servo turn, check CAD
-       SPINDEXER_KP = 0.01               power per degree of error
-       SPINDEXER_TOLERANCE_DEG = 3.0
-   - then swap these pieces into the class above, no more timing
-
-   private AnalogInput analog;
-   private double servoDeg = 0;      // total degrees the servo has turned
-   private double lastRawDeg = 0;
-   private double targetDeg = 0;
-
-   // in init:
-   analog = hwMap.get(AnalogInput.class, Constants.SPINDEXER_ANALOG_NAME);
-   lastRawDeg = rawDeg();
-
-   // analog is 0 to 3.3 volts for one servo turn
-   private double rawDeg() {
-       return analog.getVoltage() / 3.3 * 360.0;
-   }
-
-   // call every loop
-   public void update() {
-       double raw = rawDeg();
-       double change = raw - lastRawDeg;
-       if (change > 180) change -= 360;     // wrapped past 360 -> 0
-       if (change < -180) change += 360;
-       servoDeg += change;
-       lastRawDeg = raw;
-
-       double error = targetDeg - servoDeg;
-       double power = Math.max(-0.5, Math.min(0.5, error * Constants.SPINDEXER_KP));
-       if (Math.abs(error) < Constants.SPINDEXER_TOLERANCE_DEG) power = 0;
-       setPower(power);
-   }
-
-   private void moveTo(double slots) {
-       double wanted = slots * (360.0 / Constants.SPINDEXER_SLOTS) / Constants.SPINDEXER_GEAR_RATIO;
-       double oneTurn = 360.0 / Constants.SPINDEXER_GEAR_RATIO;
-       // pick the closest copy of that spot
-       while (wanted - targetDeg > oneTurn / 2) wanted -= oneTurn;
-       while (targetDeg - wanted > oneTurn / 2) wanted += oneTurn;
-       targetDeg = wanted;
-   }
-
-   public boolean isSettled() {
-       return Math.abs(targetDeg - servoDeg) < Constants.SPINDEXER_TOLERANCE_DEG;
-   }
-   ============================================================ */
 
 /* ============================================================
    IF THE goBILDA SERVOS GET SWITCHED TO NORMAL (position) MODE

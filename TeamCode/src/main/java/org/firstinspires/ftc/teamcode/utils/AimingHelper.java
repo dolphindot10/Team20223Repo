@@ -30,6 +30,11 @@ public class AimingHelper {
         farCellUp = !farCellUp;
     }
 
+    // aim at whichever cell of OUR hive is closer. the middle of the field is y 72
+    public void pickNearestCell(Pose pose) {
+        farCellUp = pose.y() > 72;
+    }
+
     public boolean isRed() {
         return isRed;
     }
@@ -85,9 +90,17 @@ public class AimingHelper {
         double dy = getTargetY() - getTurretY(pose);
 
         // angle to the cell on the field, minus which way the robot faces
-        double angle = Math.toDegrees(Math.atan2(dy, dx) - pose.heading());
+        return wrap(Math.toDegrees(Math.atan2(dy, dx) - pose.heading()));
+    }
 
-        // keep it between -180 and 180
+    // how far the whole robot has to turn when the turret stays straight
+    // + = left, - = right
+    public double getRobotTurn(Pose pose) {
+        return wrap(getTurretAngle(pose) - Constants.SHOOTER_FACING_DEG);
+    }
+
+    // keep it between -180 and 180
+    private double wrap(double angle) {
         while (angle > 180) angle -= 360;
         while (angle < -180) angle += 360;
         return angle;

@@ -17,16 +17,24 @@ public class Constants {
     public static final String SPINDEXER_SERVO_1_NAME = "spindex_1_servo";
     public static final String SPINDEXER_SERVO_2_NAME = "spindex_2_servo";
 
-    // not in the config yet, the code skips these until they are
-    public static final String TRANSFER_SERVO_1_NAME = "transferServo1";
-    public static final String TRANSFER_SERVO_2_NAME = "transferServo2";
+    // control hub. slides the transfer wheels to fit the ball
+    public static final String TRANSFER_SERVO_NAME = "transferServo";
+
+    // expansion hub. axon position wires and the color sensor by the transfer
+    public static final String SPINDEXER_ANALOG_0_NAME = "spindexAnalog0";
+    public static final String SPINDEXER_ANALOG_2_NAME = "spindexAnalog2";
+    public static final String TRANSFER_COLOR_NAME = "transferColor";
+
+    // keep off until the real spots are found, the positions are guesses
+    public static final boolean USE_TRANSFER_SERVO = false;
 
     //MOTOR DIRECTIONS (flip one if it spins the wrong way)
 
-    public static final boolean FRONT_LEFT_REVERSED = true;
+    // teleop and auto both use these. check with TeleOp_DrivetrainTest
+    public static final boolean FRONT_LEFT_REVERSED = false;
     public static final boolean BACK_LEFT_REVERSED = true;
-    public static final boolean FRONT_RIGHT_REVERSED = false;
-    public static final boolean BACK_RIGHT_REVERSED = false;
+    public static final boolean FRONT_RIGHT_REVERSED = true;
+    public static final boolean BACK_RIGHT_REVERSED = true;
     public static final boolean INTAKE_REVERSED = false;
     public static final boolean TRANSFER_REVERSED = false;
 
@@ -47,15 +55,28 @@ public class Constants {
     // flywheel speed when its on but we're not auto aiming
     public static final double BASE_SHOOTER_RPM = 2000;
 
-    //SPINDEXER (continuous rotation servos, so everything is timed)
+    //SPINDEXER (2 axons in continuous mode on one gear)
 
     public static final int SPINDEXER_SLOTS = 4;
 
-    // find the real one in TeleOp_SpindexerTest
-    public static final double SPINDEXER_POWER = 0.5;
+    // spin by hand power. its geared up so keep it low
+    public static final double SPINDEXER_POWER = 0.25;
 
-    // seconds to move one slot at that power. time it in TeleOp_Calibration
-    public static final double SPINDEXER_SEC_PER_SLOT = 0.4;
+    // only used if the axon wire doesnt work. seconds per slot at that power, a guess
+    public static final double SPINDEXER_SEC_PER_SLOT = 0.3;
+
+    // spindexer turns per servo turn. 60 tooth on the servos, 24 on the spindexer (CAD)
+    public static final double SPINDEXER_GEAR_RATIO = 2.5;
+
+    // true if the position number goes DOWN when spinning right in TeleOp_SpindexerTest
+    public static final boolean SPINDEXER_ANALOG_REVERSED = false;
+
+    // moving to a slot with the axon wire. degrees are servo degrees, 36 = one slot
+    public static final double SPINDEXER_KP = 0.006;
+    public static final double SPINDEXER_MIN_POWER = 0.06;
+    public static final double SPINDEXER_MAX_POWER = 0.25;
+    public static final double SPINDEXER_TOLERANCE_DEG = 2.5;
+    public static final double SPINDEXER_MOVE_TIMEOUT_SEC = 1.5;
 
     // how many slots from the intake spot to the transfer spot
     public static final double SPINDEXER_TRANSFER_OFFSET_SLOTS = 2;
@@ -104,10 +125,20 @@ public class Constants {
     public static final boolean RED_FAR_CELL_STARTS_UP = false;
     public static final boolean BLUE_FAR_CELL_STARTS_UP = true;
 
-    // where the turret spins compared to the middle of the robot
-    // 0 = right in the middle. ashwin measures this from the CAD
-    public static final double TURRET_FORWARD_IN = 0;
-    public static final double TURRET_LEFT_IN = 0;
+    // where the turret spins compared to the middle of the robot (from the CAD)
+    public static final double TURRET_FORWARD_IN = -0.3;
+    public static final double TURRET_LEFT_IN = 1.9;
+
+    //TURN TO HIVE (whole robot turns, turret stays straight)
+
+    // 0 = shoots out the front (intake side). 180 if it shoots out the back
+    public static final double SHOOTER_FACING_DEG = 0;
+
+    // lined up when its this close (degrees)
+    public static final double HIVE_AIM_DEG = 3;
+
+    // weakest turn that still moves the robot. raise it if it stops early
+    public static final double HIVE_TURN_MIN_POWER = 0.15;
 
     // where you put the robot before INIT in the test opmodes (pedro coordinates)
     // pedro only knows where it is if this matches real life
@@ -121,8 +152,11 @@ public class Constants {
     public static final String SHOOTER_MOTOR_1_NAME = "left_turret_motor";
     public static final String SHOOTER_MOTOR_2_NAME = "right_turret_motor";
 
-    // not in the config yet
-    public static final String MOVER_SERVO_NAME = "flywheelShiftServo";
+    // shooter adjusters, left and right. they face each other so one is flipped
+    public static final String MOVER_SERVO_1_NAME = "moverServo1";
+    public static final String MOVER_SERVO_2_NAME = "moverServo2";
+    public static final boolean MOVER_SERVO_2_REVERSED = true;
+
     public static final String HOOD_SERVO_NAME = "hoodServo";
 
     // both false matches what the rpm test was left at
@@ -160,8 +194,10 @@ public class Constants {
     public static final double MOVER_NECTAR_POS = 0.9;
     // POLLEN ONLY: mover just stays at MOVER_POLLEN_POS, NECTAR_POS can go
 
-    // hood is moved by hand right now, so this stays off
+    // keep these off until the real spots are found in TeleOp_ShooterSpotTest
+    // the numbers above are guesses and could jam the servos
     public static final boolean USE_HOOD = false;
+    public static final boolean USE_MOVER = false;
 
     // the tables only work for the hood spot they were tuned at
     // if someone moves the hood, retune
@@ -216,7 +252,7 @@ public class Constants {
     // red side robot. (x, y, heading degrees) in pedro inches
     // start = back touching the far wall, facing the audience
     public static final double[] TC3_START = {62.5, 135, 270};
-    public static final double[] TC3_SHOOT = {59, 126, 270};
+    public static final double[] TC3_SHOOT = {57.3, 126, 270};
     public static final double[] TC3_GARDEN_IN = {36, 11, 180};
     public static final double[] TC3_GARDEN_OUT = {12, 11, 180};
     public static final double[] TC3_PARK = {12, 108, 180};
@@ -235,6 +271,9 @@ public class Constants {
 
     // shoot anyway if the shooter isnt ready after this long
     public static final double TC3_READY_TIMEOUT_SEC = 1.5;
+
+    // dont shoot if the robot is turned further off than this (degrees)
+    public static final double TC3_AIM_DEG = 8;
 
     // past this match time after the first shots, skip the garden and park
     public static final double TC3_SKIP_GARDEN_AFTER_SEC = 14.0;

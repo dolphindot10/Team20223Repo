@@ -76,14 +76,9 @@ public class TeleOp_Calibration extends OpMode {
 
     @Override
     public void init() {
-        Servo grip1 = hardwareMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_1_NAME);
-        Servo grip2 = hardwareMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_2_NAME);
-        // Must match TransferSubsystem.
-        if (grip1 != null) grip1.setDirection(Servo.Direction.FORWARD);
-        if (grip2 != null) grip2.setDirection(Servo.Direction.REVERSE);
-
-        items.add(new Item("GRIP (both transfer servos)", TransferSubsystem.RELEASE_POS,
-                new String[]{"RELEASE_POS", "GRIP_POS"}, grip1, grip2));
+        items.add(new Item("GRIP (transferServo)", TransferSubsystem.RELEASE_POS,
+                new String[]{"RELEASE_POS", "GRIP_POS"},
+                hardwareMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_NAME)));
 
         // same pulse range as the turret subsystem or the numbers wont match
         ServoImplEx turretServo = hardwareMap.tryGet(ServoImplEx.class, Constants.TURRET_SERVO_NAME);
@@ -98,9 +93,11 @@ public class TeleOp_Calibration extends OpMode {
                 new String[]{"HOOD_DOWN_POS", "HOOD_UP_POS"},
                 hardwareMap.tryGet(Servo.class, Constants.HOOD_SERVO_NAME)));
 
-        items.add(new Item("FLYWHEEL GAP (flywheelShiftServo)", 0.1,
+        Servo mover2 = hardwareMap.tryGet(Servo.class, Constants.MOVER_SERVO_2_NAME);
+        if (mover2 != null && Constants.MOVER_SERVO_2_REVERSED) mover2.setDirection(Servo.Direction.REVERSE);
+        items.add(new Item("FLYWHEEL GAP (both movers)", 0.1,
                 new String[]{"MOVER_POLLEN_POS", "MOVER_NECTAR_POS"},
-                hardwareMap.tryGet(Servo.class, Constants.MOVER_SERVO_NAME)));
+                hardwareMap.tryGet(Servo.class, Constants.MOVER_SERVO_1_NAME), mover2));
 
         spin1 = hardwareMap.tryGet(com.qualcomm.robotcore.hardware.CRServo.class, Constants.SPINDEXER_SERVO_1_NAME);
         spin2 = hardwareMap.tryGet(com.qualcomm.robotcore.hardware.CRServo.class, Constants.SPINDEXER_SERVO_2_NAME);

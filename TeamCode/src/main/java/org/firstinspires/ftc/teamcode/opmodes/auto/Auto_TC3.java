@@ -21,7 +21,8 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 
 // test case 3: partner shoots 4 and tips the hive, we tip it again
 // start on the far wall, shoot preloads, grab the garden, shoot again, park
-// INIT: X = blue, B = red
+// turret stays straight, the robot faces the hive
+// INIT: cross = blue, circle = red
 @Autonomous(name = "Auto_TC3", group = "Autonomous")
 public class Auto_TC3 extends OpMode {
 
@@ -90,16 +91,18 @@ public class Auto_TC3 extends OpMode {
     @Override
     public void init_loop() {
         // pick alliance before start
-        if (gamepad1.x) isRed = false;
-        if (gamepad1.b) isRed = true;
+        if (gamepad1.cross) isRed = false;
+        if (gamepad1.circle) isRed = true;
 
         // keep pedro on the start spot so switching alliance moves it too
         if (follower != null) follower.setPose(spot(Constants.TC3_START));
 
-        telemetry.addData("Alliance", isRed ? "RED (X = blue)" : "BLUE (B = red)");
+        telemetry.addData("Alliance", isRed ? "RED (cross = blue)" : "BLUE (circle = red)");
         telemetry.addData("Pedro", follower == null ? "NOT SET UP, auto wont move" : "ok");
         if (pedroError != null) telemetry.addData("Why", pedroError);
         telemetry.addLine("put the robot on the far wall start spot");
+        telemetry.addLine("put spindexer slot 1 at the intake BEFORE init");
+        spindexer.update();
         telemetry.update();
     }
 
@@ -127,9 +130,8 @@ public class Auto_TC3 extends OpMode {
         follower.update();
         Pose pose = follower.pose();
 
-        // turret and flywheel track the target the whole auto
+        // flywheel tracks the distance the whole auto
         double distance = aiming.getDistance(pose);
-        turret.setAngle(aiming.getTurretAngle(pose));
         shooter.aimAt(distance);
         shooter.update();
 
@@ -197,8 +199,7 @@ public class Auto_TC3 extends OpMode {
         telemetry.addData("Target cell", aiming.isFarCellUp() ? "far" : "audience");
         telemetry.addData("Distance", "%.1f in (in range %b)", distance, shooter.inRange(distance));
         telemetry.addData("Flywheel", "%.0f / %.0f rpm", shooter.getActualRpm(), shooter.getTargetRpm());
-        telemetry.addData("Turret", "%.1f deg  reachable %b  settled %b",
-                turret.getTargetDeg(), turret.isReachable(), turret.isSettled());
+        telemetry.addData("Off from hive", "%.1f deg", aiming.getRobotTurn(pose));
         telemetry.addData("Last shot", shotNote);
         telemetry.addData("Loop ms", "%.0f", loopTimer.milliseconds());
         loopTimer.reset();
@@ -216,13 +217,14 @@ public class Auto_TC3 extends OpMode {
     // shoots one slot at a time until all of them are out or we run out of time
     // returns true when its done
     boolean shoot(double distance) {
-        boolean canHit = shooter.inRange(distance) && turret.isReachable();
-        boolean ready = canHit && shooter.isReady() && turret.isSettled();
+        boolean facingHive = Math.abs(aiming.getRobotTurn(follower.pose())) <= Constants.TC3_AIM_DEG;
+        boolean canHit = shooter.inRange(distance) && facingHive;
+        boolean ready = canHit && shooter.isReady();
         boolean waitedLong = ballTimer.seconds() >= Constants.TC3_READY_TIMEOUT_SEC;
 
         // cant hit from here, dont waste the balls
         if (!canHit && waitedLong) {
-            shotNote = "skipped, out of range or turret cant reach";
+            shotNote = "skipped, out of range or not facing the hive";
             transfer.stop();
             return true;
         }
