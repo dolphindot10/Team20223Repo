@@ -193,31 +193,12 @@ public class Constants {
 
     public static final String HOOD_SERVO_NAME = "hoodServo";
 
-    // both false matches what the rpm test was left at
-    // if the motors fight each other, set ONE of these true
-    public static final boolean SHOOTER_MOTOR_1_REVERSED = false;
-    public static final boolean SHOOTER_MOTOR_2_REVERSED = false;
+    // motor directions, encoder ticks, gear ratio, velocity PIDF, ready check
+    // and the fixed 70 deg hood RPM table are in ShooterConfig
 
     // hood spots for dpad up / down
     public static final double HOOD_UP_POS = 0.75;
     public static final double HOOD_DOWN_POS = 0.5;
-
-    // goBILDA 5000 series, 28 ticks per motor turn
-    public static final double SHOOTER_TICKS_PER_REV = 28;
-
-    // motor turns per wheel turn. 1.0 = direct drive. ask ashwin
-    public static final double FLYWHEEL_GEAR_RATIO = 1.0;
-
-    // velocity PIDF. tune F first, then P, BEFORE filling the tables
-    // F = 32767 / max ticks per sec (~2800)
-    public static final double SHOOTER_P = 1.2;
-    public static final double SHOOTER_I = 0;
-    public static final double SHOOTER_D = 0;
-    public static final double SHOOTER_F = 11.7;
-
-    // ready = this close to the target for this many loops in a row
-    public static final double SHOOTER_READY_RPM = 50;
-    public static final int SHOOTER_READY_LOOPS = 3;
 
     // speed when we're not aiming. 0 = off
     public static final double IDLE_RPM = 0;
@@ -235,7 +216,8 @@ public class Constants {
     // if someone moves the hood, retune
     public static final String HOOD_SETTING_NOTE = "not tuned yet";
 
-    // shooting tables. distance (inches) -> wheel RPM
+    // shooting tables. distance (inches, to the cell MIDDLE) -> wheel RPM
+    // only used when ShooterConfig.LUT_MODE = LEGACY_POLLEN_TABLE. kept to compare against the 70 deg curve
     // placeholder numbers, fill these in with TeleOp_ShooterTuning
     // distances have to go smallest to biggest. keep RPM under ~5000
     public static final double[] POLLEN_DISTANCES = {36, 48, 60, 72, 96, 120};

@@ -9,9 +9,13 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.LookupTable;
+import org.firstinspires.ftc.teamcode.utils.ShooterConfig;
+import org.firstinspires.ftc.teamcode.utils.ShooterLUT;
 
 // flywheel (2 motors on one shaft), the 2 mover servos, and the hood
 // looks up how fast to spin from how far away the hive is
+// distance everywhere in here = flat inches from the shooter exit to the NEAR EDGE of the cell
+// (AimingHelper.getShotDistance). shooter numbers live in ShooterConfig
 public class ShooterSubsystem {
 
     private DcMotorEx motor1;
@@ -20,8 +24,10 @@ public class ShooterSubsystem {
     private Servo mover2;
     private Servo hood; // null if not in the config
 
+    // pollen rpm, picked by ShooterConfig.LUT_MODE (fixed 70 deg hood unless LEGACY)
+    private ShooterLUT pollenLut;
+
     // one set of tables per ball size
-    private LookupTable pollenRpm;
     private LookupTable nectarRpm;
     private LookupTable pollenHood;
     private LookupTable nectarHood;
@@ -29,6 +35,7 @@ public class ShooterSubsystem {
     private boolean nectar = false; // false = pollen
     private double targetRpm = 0;
     private int readyLoops = 0;
+    private double hoodPos = Double.NaN;
 
     public void init(HardwareMap hwMap) {
         // tryGet = null instead of crashing if its not in the config
@@ -39,15 +46,16 @@ public class ShooterSubsystem {
         if (mover2 != null && Constants.MOVER_SERVO_2_REVERSED) mover2.setDirection(Servo.Direction.REVERSE);
         hood = hwMap.tryGet(Servo.class, Constants.HOOD_SERVO_NAME);
 
-        // which motor spins backwards is set in Constants
-        if (motor1 != null) motor1.setDirection(Constants.SHOOTER_MOTOR_1_REVERSED
+        // the motors face each other on the shaft, so one is reversed (ShooterConfig, has how to check)
+        // both get the SAME velocity. two motors add torque, not speed
+        if (motor1 != null) motor1.setDirection(ShooterConfig.MOTOR_1_REVERSED
                 ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
-        if (motor2 != null) motor2.setDirection(Constants.SHOOTER_MOTOR_2_REVERSED
+        if (motor2 != null) motor2.setDirection(ShooterConfig.MOTOR_2_REVERSED
                 ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
 
         // velocity mode needs the encoder plugged in on BOTH motors
         PIDFCoefficients pidf = new PIDFCoefficients(
-                Constants.SHOOTER_P, Constants.SHOOTER_I, Constants.SHOOTER_D, Constants.SHOOTER_F);
+                ShooterConfig.P, ShooterConfig.I, ShooterConfig.D, ShooterConfig.F);
         for (DcMotorEx m : new DcMotorEx[]{motor1, motor2}) {
             if (m == null) continue;
             m.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -56,10 +64,10 @@ public class ShooterSubsystem {
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); // coast, dont brake a heavy wheel
         }
 
-        setHoodPosition(Constants.HOOD_DOWN_POS);
+        setHoodPosition(fixedHood() ? ShooterConfig.HOOD_70_DEG_POS : Constants.HOOD_DOWN_POS);
 
         // crashes right here if a table is set up wrong, not mid match
-        pollenRpm = new LookupTable(Constants.POLLEN_DISTANCES, Constants.POLLEN_RPM);
+        pollenLut = ShooterLUT.fromConfig();
         nectarRpm = new LookupTable(Constants.NECTAR_DISTANCES, Constants.NECTAR_RPM);
         pollenHood = new LookupTable(Constants.POLLEN_DISTANCES, Constants.POLLEN_HOOD);
         nectarHood = new LookupTable(Constants.NECTAR_DISTANCES, Constants.NECTAR_HOOD);
@@ -76,6 +84,7 @@ public class ShooterSubsystem {
 
     // hood by hand (dpad). does nothing until USE_HOOD is on
     public void setHoodPosition(double position) {
+        hoodPos = position;
         if (Constants.USE_HOOD && hood != null) hood.setPosition(position);
     }
 
@@ -96,20 +105,25 @@ public class ShooterSubsystem {
         return nectar;
     }
 
-    // the rpm table for the ball we have right now
-    private LookupTable rpmTable() {
-        // POLLEN ONLY: return pollenRpm;
-        return nectar ? nectarRpm : pollenRpm;
+    // false = LEGACY mode, the hood follows the old hood tables
+    private boolean fixedHood() {
+        return ShooterConfig.LUT_MODE != ShooterConfig.LutMode.LEGACY_POLLEN_TABLE;
+    }
+
+    public ShooterConfig.LutMode getLutMode() {
+        return pollenLut.getMode();
     }
 
     // true if this distance is inside the table. outside it we dont shoot
     public boolean inRange(double distance) {
-        return rpmTable().inRange(distance);
+        // POLLEN ONLY: return pollenLut.inRange(distance);
+        return nectar ? nectarRpm.inRange(distance) : pollenLut.inRange(distance);
     }
 
     // what the table says for this distance (doesnt spin anything)
     public double getTableRpm(double distance) {
-        return rpmTable().get(distance);
+        // POLLEN ONLY: return pollenLut.rpm(distance);
+        return nectar ? nectarRpm.get(distance) : pollenLut.rpm(distance);
     }
 
     // spin up for a shot from this far away
@@ -119,11 +133,13 @@ public class ShooterSubsystem {
 
     // trim = extra rpm on top of the table
     public void aimAt(double distance, double trim) {
-        setRpm(rpmTable().get(distance) + trim);
+        setRpm(getTableRpm(distance) + trim);
 
-        if (Constants.USE_HOOD && hood != null) {
+        if (fixedHood()) {
+            setHoodPosition(ShooterConfig.HOOD_70_DEG_POS);
+        } else {
             LookupTable hoodTable = nectar ? nectarHood : pollenHood;
-            hood.setPosition(hoodTable.get(distance));
+            setHoodPosition(hoodTable.get(distance));
         }
     }
 
@@ -135,7 +151,7 @@ public class ShooterSubsystem {
     // spin both motors at this wheel rpm. used by aimAt and the tuning opmode
     public void setRpm(double rpm) {
         targetRpm = rpm;
-        double ticksPerSec = rpmToTicks(rpm);
+        double ticksPerSec = ShooterLUT.rpmToTicksPerSec(rpm);
         if (motor1 != null) motor1.setVelocity(ticksPerSec);
         if (motor2 != null) motor2.setVelocity(ticksPerSec);
     }
@@ -146,43 +162,42 @@ public class ShooterSubsystem {
 
     // each motor by itself, to spot one thats not doing its job
     public double getMotor1Rpm() {
-        return motor1 == null ? 0 : ticksToRpm(Math.abs(motor1.getVelocity()));
+        return motor1 == null ? 0 : ShooterLUT.ticksPerSecToRpm(Math.abs(motor1.getVelocity()));
     }
 
     public double getMotor2Rpm() {
-        return motor2 == null ? 0 : ticksToRpm(Math.abs(motor2.getVelocity()));
+        return motor2 == null ? 0 : ShooterLUT.ticksPerSecToRpm(Math.abs(motor2.getVelocity()));
     }
 
-    // how fast the wheel is actually going, average of both motors
+    // how fast the wheel is actually going, average of both encoders (both are plugged in)
+    // NOT the sum: they're on one shaft, so they spin the same speed
     public double getActualRpm() {
         if (!isConnected()) return 0;
-        double avg = (Math.abs(motor1.getVelocity()) + Math.abs(motor2.getVelocity())) / 2.0;
-        return ticksToRpm(avg);
+        return (getMotor1Rpm() + getMotor2Rpm()) / 2.0;
     }
 
     // call this every loop so the ready check can count
     public void update() {
-        boolean close = targetRpm > 0
-                && Math.abs(getActualRpm() - targetRpm) <= Constants.SHOOTER_READY_RPM;
+        boolean close = ShooterLUT.withinTolerance(getActualRpm(), targetRpm, ShooterConfig.READY_TOLERANCE_PCT);
         readyLoops = close ? readyLoops + 1 : 0;
     }
 
-    // true once the wheel has been at speed for a few loops in a row
+    // true once the wheel has been within READY_TOLERANCE_PCT of the target for READY_LOOPS loops in a row
+    public boolean isReadyToFire() {
+        return readyLoops >= ShooterConfig.READY_LOOPS;
+    }
+
+    // old name, same check
     public boolean isReady() {
-        return readyLoops >= Constants.SHOOTER_READY_LOOPS;
+        return isReadyToFire();
+    }
+
+    // where the hood was told to go (it only moves if USE_HOOD is on)
+    public double getHoodPosition() {
+        return hoodPos;
     }
 
     public void stop() {
         setRpm(0);
-    }
-
-    // wheel rpm -> motor ticks per second
-    private double rpmToTicks(double rpm) {
-        return rpm * Constants.FLYWHEEL_GEAR_RATIO * Constants.SHOOTER_TICKS_PER_REV / 60.0;
-    }
-
-    // motor ticks per second -> wheel rpm
-    private double ticksToRpm(double ticksPerSec) {
-        return ticksPerSec * 60.0 / Constants.SHOOTER_TICKS_PER_REV / Constants.FLYWHEEL_GEAR_RATIO;
     }
 }
