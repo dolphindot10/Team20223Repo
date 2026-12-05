@@ -379,6 +379,14 @@ public class Constants {
     public static final double WAIT_SHOOT_BLIND_SEC_PER_IN = 0.06;
     public static final double WAIT_SHOOT_BLIND_TURN_SEC = 1.0;
 
+    //AUTO WAIT SHOOT PATH (Auto_WaitShootPath, red only, points from the pedro visualizer)
+    // {x, y, heading deg}. start = tile in front of the hive, back touching the wall
+    public static final double[] WAIT_PATH_START = {56, 8, 90};
+    public static final double[] WAIT_PATH_POINT_1 = {86.3661, 115.3745, 90};
+    public static final double[] WAIT_PATH_POINT_2 = {11.9246, 115.3031, 0.055};
+    // a path taking longer than this counts as done
+    public static final double WAIT_PATH_TIMEOUT_SEC = 8;
+
     //AUTO PARK (Auto_Park, starts in the corner facing the park spot)
     // how far forward. dpad up/down in INIT changes it by 6 in
     public static final double PARK_FORWARD_IN = 36;
