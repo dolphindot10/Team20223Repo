@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.DriveToSpot;
 
 // wait 8 s, shoot the 4 preloads from the start spot at WAIT_SHOOT_RPM,
-// then back up 12 in, turn left 90, go forward 10 in
+// then back up 12 in, turn left 90, go forward 20 in
 // per ball: transfer spins + servo pushes in for 0.8 s, open, spindexer runs a short pulse (WAIT_SHOOT_SPINDEX_SEC)
 // INIT on controller 1: X = blue, B = red, dpad left = audience wall, dpad right = far wall
 // all the times and powers live in Constants under //AUTO WAIT SHOOT
@@ -37,7 +37,7 @@ public class Auto_WaitShoot extends OpMode {
     // the auto goes through these in order, one at a time
     // WAIT = sit still 8 s, SPIN_UP = wait for flywheel speed, PUSH = shoot a ball,
     // OPEN = let the servo open, SPINDEX = turn the next ball up,
-    // BACK = reverse 12 in, TURN = turn left 90, FORWARD = drive 10 in, DONE = nothing left
+    // BACK = reverse 12 in, TURN = turn left 90, FORWARD = drive 20 in, DONE = nothing left
     private enum State { WAIT, SPIN_UP, PUSH, OPEN, SPINDEX, BACK, TURN, FORWARD, DONE }
     private State state = State.WAIT;
 
@@ -193,7 +193,13 @@ public class Auto_WaitShoot extends OpMode {
         // what the driver sees during the auto
         telemetry.addData("State", state);
         telemetry.addData("Balls shot", ballsShot);
+        telemetry.addData("Parking", parkStatus());
         telemetry.addData("Note", note);
+        telemetry.addData("Time", "%.1f s", matchTimer.seconds());
+        // during the moves: how far off the way it should face, + = should turn left
+        if (state == State.BACK || state == State.TURN || state == State.FORWARD) {
+            telemetry.addData("Heading off", "%.0f deg", headingOff(pose));
+        }
         // out of range only matters when using the lut (WAIT_SHOOT_RPM 0)
         telemetry.addData("Distance", "%.1f in%s", distance,
                 Constants.WAIT_SHOOT_RPM > 0 || shooter.inRange(distance) ? "" : " OUT OF TABLE RANGE");
@@ -225,9 +231,9 @@ public class Auto_WaitShoot extends OpMode {
     // done with one move, start the next one
     private void nextLeg(Pose pose) {
         if (state == State.BACK) {
-            // turn in place: same spot, new heading
+            // turn in place to the new heading
             holdHeading += Math.toRadians(Constants.WAIT_SHOOT_TURN_DEG);
-            driver.start(pose, new Pose(pose.x(), pose.y()));
+            drivetrain.stop();
             next(State.TURN);
         } else if (state == State.TURN) {
             startLeg(pose, Constants.WAIT_SHOOT_FORWARD_IN, State.FORWARD);
@@ -243,13 +249,25 @@ public class Auto_WaitShoot extends OpMode {
             driveBlind(pose);
             return;
         }
-        // how far we are from facing holdHeading, + = need to turn left
-        double off = holdHeading - pose.heading();
-        double turnDeg = Math.toDegrees(Math.atan2(Math.sin(off), Math.cos(off)));
-        // drive toward the spot and face holdHeading, true once both are done
-        boolean there = driver.drive(drivetrain, pose, turnDeg);
+        double turnDeg = headingOff(pose);
+        boolean there;
+        if (state == State.TURN) {
+            // just spin, only the angle matters (pinpoint x y can wander while turning)
+            there = Math.abs(turnDeg) <= Constants.HIVE_AIM_DEG;
+            if (there) {
+                drivetrain.stop();
+            } else {
+                // + turnDeg = turn left = rotate -
+                double power = Math.max(Constants.WAIT_SHOOT_TURN_MIN_POWER,
+                        Math.min(Constants.AIM_MAX_POWER, Math.abs(turnDeg) * Constants.AIM_KP));
+                drivetrain.driveRobotCentric(0, 0, -Math.signum(turnDeg) * power, 1.0);
+            }
+        } else {
+            // drive toward the spot and keep facing holdHeading, true once both are done
+            there = driver.drive(drivetrain, pose, turnDeg);
+        }
         // getting farther away = wheels or pinpoint are backwards, stop before it goes anywhere bad
-        if (driver.goingWrongWay(pose)) {
+        if (state != State.TURN && driver.goingWrongWay(pose)) {
             finish("WRONG WAY in " + state + ", check wheels and pinpoint");
         } else if (there) {
             nextLeg(pose);
@@ -258,6 +276,12 @@ public class Auto_WaitShoot extends OpMode {
             note = state + " took too long, skipped";
             nextLeg(pose);
         }
+    }
+
+    // how far we are from facing holdHeading in degrees, + = need to turn left
+    private double headingOff(Pose pose) {
+        double off = holdHeading - pose.heading();
+        return Math.toDegrees(Math.atan2(Math.sin(off), Math.cos(off)));
     }
 
     // no pinpoint: each move runs for a set time
@@ -281,7 +305,25 @@ public class Auto_WaitShoot extends OpMode {
         }
     }
 
-    // go to the next step and restart its timer
+    // one line for the screen: which parking move its on, or if its parked
+    private String parkStatus() {
+        switch (state) {
+            case BACK:
+                return String.format("1/3 backing up %.0f in", Constants.WAIT_SHOOT_BACK_IN);
+            case TURN:
+                return String.format("2/3 turning left %.0f deg", Constants.WAIT_SHOOT_TURN_DEG);
+            case FORWARD:
+                return String.format("3/3 forward %.0f in", Constants.WAIT_SHOOT_FORWARD_IN);
+            case DONE:
+                if (note.startsWith("WRONG WAY")) return "STOPPED, not parked";
+                if (note.contains("skipped")) return "PARKED? a move got skipped";
+                return "PARKED";
+            default:
+                return "not yet, still shooting";
+        }
+    }
+
+        // go to the next step and restart its timer
     private void next(State s) {
         state = s;
         stepTimer.reset();

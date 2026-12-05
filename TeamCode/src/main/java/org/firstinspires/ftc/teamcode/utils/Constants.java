@@ -371,7 +371,9 @@ public class Constants {
     // after shooting: back up, turn left, go forward
     public static final double WAIT_SHOOT_BACK_IN = 12;
     public static final double WAIT_SHOOT_TURN_DEG = 90; // + = left
-    public static final double WAIT_SHOOT_FORWARD_IN = 10;
+    // slowest the turn goes near the end, raise it if it stops short
+    public static final double WAIT_SHOOT_TURN_MIN_POWER = 0.2;
+    public static final double WAIT_SHOOT_FORWARD_IN = 20;
     // no pinpoint = drive by time instead (guesses)
     public static final double WAIT_SHOOT_BLIND_POWER = 0.3;
     public static final double WAIT_SHOOT_BLIND_SEC_PER_IN = 0.06;
