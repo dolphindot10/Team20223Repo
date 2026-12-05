@@ -28,7 +28,6 @@ import java.util.List;
 //           X/Y flywheel gap, dpad U/D hood, back = our hive tipped
 @TeleOp(name = "Biobuzz Custom TeleOp Master", group = "Competition")
 public class BiobuzzTeleop extends LinearOpMode {
-
     private boolean autoAimActive = false;
     private boolean flywheelOn = false;
     private boolean lastBState = false;
