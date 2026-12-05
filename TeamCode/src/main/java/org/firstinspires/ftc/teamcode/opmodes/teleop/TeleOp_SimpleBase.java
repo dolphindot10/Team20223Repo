@@ -188,13 +188,8 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     private void runSpindexer() {
         boolean right = gamepad2.dpad_right;
         boolean left = gamepad2.dpad_left;
-        // never turn it with a ball halfway in the transfer
+        // works while the transfer is running too
         double nudge = deadband(gamepad2.right_stick_x);
-        if (gamepad2.right_trigger > 0.5 || gamepad2.cross) {
-            right = false;
-            left = false;
-            nudge = 0;
-        }
 
         if (nudge != 0) {
             spindexer.spin(nudge * Constants.SPINDEXER_POWER / 2);
