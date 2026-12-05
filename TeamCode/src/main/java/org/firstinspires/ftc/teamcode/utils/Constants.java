@@ -360,6 +360,8 @@ public class Constants {
 
     //AUTO WAIT SHOOT (Auto_WaitShoot, shoots from the start spot)
     public static final double WAIT_SHOOT_WAIT_SEC = 8.0;
+    // flywheel rpm for every shot. 0 = use the lut instead
+    public static final double WAIT_SHOOT_RPM = 2900;
     // transfer spinning and servo pushed in this long per ball
     public static final double WAIT_SHOOT_PUSH_SEC = 0.8;
     // spindexer runs this long to bring the next ball up

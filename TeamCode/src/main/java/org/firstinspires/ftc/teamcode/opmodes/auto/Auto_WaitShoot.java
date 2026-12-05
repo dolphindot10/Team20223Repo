@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.utils.AimingHelper;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.DriveToSpot;
 
-// wait 8 s, shoot the 4 preloads from the start spot (lut rpm), then drive forward 8 in
+// wait 8 s, shoot the 4 preloads from the start spot at 2900 rpm (WAIT_SHOOT_RPM), then drive forward 8 in
 // per ball: transfer spins + servo pushes in for 0.8 s, open, spindexer runs a short pulse (WAIT_SHOOT_SPINDEX_SEC)
 // INIT on controller 1: X = blue, B = red, dpad left = audience wall, dpad right = far wall
 // all the times and powers live in Constants under //AUTO WAIT SHOOT
@@ -103,8 +103,8 @@ public class Auto_WaitShoot extends OpMode {
 
         // robot doesnt move while shooting so the distance never changes
         distance = aiming.getDistance(startPose);
-        // SPOT_RPM 0 = use the lut, any other number = always that rpm
-        if (Constants.SPOT_RPM > 0) shooter.setRpm(Constants.SPOT_RPM);
+        // WAIT_SHOOT_RPM (2900) every shot. set it to 0 to go back to the lut
+        if (Constants.WAIT_SHOOT_RPM > 0) shooter.setRpm(Constants.WAIT_SHOOT_RPM);
         else shooter.aimAt(distance); // lut picks the rpm for this distance
         // flywheel starts spinning now so its fast by the time the wait is over
         matchTimer.reset();
@@ -186,9 +186,9 @@ public class Auto_WaitShoot extends OpMode {
         telemetry.addData("State", state);
         telemetry.addData("Balls shot", ballsShot);
         telemetry.addData("Note", note);
-        // out of range = the lut doesnt cover this distance, rpm is a guess
+        // out of range only matters when using the lut (WAIT_SHOOT_RPM 0)
         telemetry.addData("Distance", "%.1f in%s", distance,
-                shooter.inRange(distance) ? "" : " OUT OF TABLE RANGE");
+                Constants.WAIT_SHOOT_RPM > 0 || shooter.inRange(distance) ? "" : " OUT OF TABLE RANGE");
         telemetry.addData("Flywheel", "%.0f / %.0f rpm", shooter.getActualRpm(), shooter.getTargetRpm());
         telemetry.addData("Pose", "%.1f, %.1f, %.0f deg", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         telemetry.addData("Loop ms", "%.0f", loopTimer.milliseconds());
