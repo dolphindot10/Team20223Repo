@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.SpindexerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.utils.AimingHelper;
+import org.firstinspires.ftc.teamcode.utils.AutoFireGate;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
 // shared by TeleOp_SimpleRed and TeleOp_SimpleBlue
@@ -25,8 +26,11 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 //
 // CONTROLLER 2 (shooter, ps5)
 // L1 face our closest hive cell and spin up. L1 again or the driver's sticks let go
-// hold R2 = transfer, works any time. controller vibrates when its READY until you press it
-// triangle flywheel on/off, circle stop, dpad up/down = rpm +/-50
+// hold R2 = AUTO FIRE: spins the flywheel to the lookup table rpm for where we are right now
+//           (keeps changing as the robot moves) and only feeds a ball once its READY
+// hold L2 = feed now, no checks (if the ready check is stuck)
+// controller vibrates when its READY until you press R2
+// triangle flywheel on/off (spin up early), circle stop, dpad up/down = rpm +/-50
 // dpad left/right = spindexer to the next spot lined up with the transfer
 // right stick left/right = turn the spindexer slowly by hand
 // hold cross = transfer backwards
@@ -51,6 +55,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     // last loop's buttons so one press = one step
     private boolean lastL1, lastTriangle, lastUp, lastDown, lastLeft, lastRight, lastReady;
     private boolean buzzing = false;
+    private final AutoFireGate fireGate = new AutoFireGate();
 
     protected final ElapsedTime turnTimer = new ElapsedTime();
     private final ElapsedTime buzzTimer = new ElapsedTime();
@@ -107,10 +112,13 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         String waitingFor = waitingFor(pose, inRange);
         boolean ready = waitingFor == null;
         buzz(ready);
-        runTransfer();
+        runTransfer(ready);
 
-        telemetry.addLine((ready ? ">>> READY TO SHOOT, hold R2 <<<" : "NOT READY: " + waitingFor)
-                + "  |  ball: " + color.getColor());
+        String status;
+        if (fireGate.isFeeding(getRuntime())) status = ">>> SHOOTING <<<";
+        else if (ready) status = shootHeld() ? ">>> SHOOTING <<<" : ">>> READY TO SHOOT, hold R2 <<<";
+        else status = (shootHeld() ? "R2 HELD, waiting: " : "NOT READY: ") + waitingFor;
+        telemetry.addLine(status + "  |  ball: " + color.getColor());
         telemetry.addData("Aim", aimMessage);
         telemetry.addData("Hive", "%s %s cell, %.0f in away, %.0f deg off", aiming.isRed() ? "red" : "blue",
                 aiming.isFarCellUp() ? "far" : "audience", aiming.getDistance(pose), aiming.getRobotTurn(pose));
@@ -232,9 +240,12 @@ public abstract class TeleOp_SimpleBase extends OpMode {
             if (facingHive) stopFacing("stopped");
         }
 
+        // holding R2 spins up too, even if triangle / L1 didnt
+        boolean spinning = flywheelOn || shootHeld();
         double distance = aiming.getShotDistance(pose);
         boolean inRange = fixedRpm() > 0 || !localization.isConnected() || shooter.inRange(distance);
-        if (!flywheelOn) shooter.stop();
+        // runs every loop, so the rpm follows the robot as it moves
+        if (!spinning) shooter.stop();
         else if (fixedRpm() > 0) shooter.setRpm(fixedRpm() + rpmTrim);
         else if (localization.isConnected()) shooter.aimAt(distance, rpmTrim);
         else shooter.setRpm(Constants.BASE_SHOOTER_RPM + rpmTrim);
@@ -244,7 +255,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
 
     // null = ready to shoot
     private String waitingFor(Pose pose, boolean inRange) {
-        if (!flywheelOn) return "flywheel is off, press L1 or triangle";
+        if (!flywheelOn && !shootHeld()) return "flywheel is off, hold R2 (or L1 / triangle)";
         if (!inRange) return "OUT OF RANGE, move";
         if (localization.isConnected() && !inPlace(pose)) return "not facing the hive, press L1";
         if (handSpinning || !spindexer.isSettled()) return "spindexer moving";
@@ -268,10 +279,17 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         }
     }
 
-    private void runTransfer() {
-        if (gamepad2.right_trigger > 0.5) transfer.runManual(Constants.TRANSFER_POWER);
+    // R2 feeds only when ready (each ball runs FEED_SEC so an rpm dip cant stop it halfway)
+    // L2 feeds no matter what, cross runs it backwards
+    private void runTransfer(boolean ready) {
+        boolean autoFeed = fireGate.update(shootHeld(), ready, getRuntime(), TransferSubsystem.FEED_SEC);
+        if (autoFeed || gamepad2.left_trigger > 0.5) transfer.runManual(Constants.TRANSFER_POWER);
         else if (gamepad2.cross) transfer.runManual(-Constants.TRANSFER_POWER);
         else transfer.runManual(0);
+    }
+
+    private boolean shootHeld() {
+        return gamepad2.right_trigger > 0.5;
     }
 
     //TeleOp_ShootSpot swaps these out
