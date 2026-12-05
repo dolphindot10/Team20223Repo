@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 // triangle = both / servo 1 only / servo 2 only
 // square = flip servo 2 direction
 // dpad up/down = power +/-0.1
-// cross = move exactly one slot using the axon wire
+// cross = next spot lined up with the transfer (axon wire)
 @TeleOp(name = "TeleOp_SpindexerTest", group = "Testing")
 public class TeleOp_SpindexerTest extends OpMode {
 
@@ -56,8 +56,7 @@ public class TeleOp_SpindexerTest extends OpMode {
         if (command != 0 || lastCommand != 0) spindexer.testSpin(mode, command);
         lastCommand = command;
         if (gamepad1.cross && !lastCross) {
-            spindexer.next();
-            spindexer.goToIntake();
+            spindexer.step(1);
         }
         lastCross = gamepad1.cross;
         spindexer.update();
@@ -72,6 +71,7 @@ public class TeleOp_SpindexerTest extends OpMode {
         telemetry.addData("Servo 2 (square)", spindexer.isServo2Reversed() ? "REVERSED" : "forward");
         telemetry.addData("Power (dpad up/down)", "%.1f", power);
         telemetry.addData("Sending", "%.1f  (hold dpad left/right)", command);
+        telemetry.addData("Servo angle", "%.1f  (copy into SPINDEXER_ALIGN_DEG when lined up)", spindexer.getServoAngle());
         telemetry.addData("Position (slots)", "%.2f  (spin right = goes up)", spindexer.getPosition());
         telemetry.addData("Axon wire (cross = 1 slot)", spindexer.hasPosition() ? "ok"
                 : spindexer.getProblem() != null ? spindexer.getProblem() : "NOT IN CONFIG");

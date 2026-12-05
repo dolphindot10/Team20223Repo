@@ -42,6 +42,14 @@ public class Constants {
     public static final boolean USE_TRANSFER_SERVO = false;
     public static final double TRANSFER_POLLEN_POS = 0.5;
 
+    // color sensor, only shown on the driver station. closer than this = theres a ball
+    public static final double BALL_CLOSE_CM = 5;
+    // hue ranges, check the numbers on the driver station with real balls
+    public static final double YELLOW_HUE_MIN = 45;
+    public static final double YELLOW_HUE_MAX = 130;
+    public static final double BLUE_HUE_MIN = 180;
+    public static final double BLUE_HUE_MAX = 300;
+
     // full power. teleop, autos and the shooter tests all use this
     public static final double TRANSFER_POWER = 1.0;
 
@@ -96,6 +104,10 @@ public class Constants {
     public static final double SPINDEXER_MAX_POWER = 0.25;
     public static final double SPINDEXER_TOLERANCE_DEG = 2.5;
     public static final double SPINDEXER_MOVE_TIMEOUT_SEC = 1.5;
+
+    // servo angle when a slot lines up with the transfer. NaN = not found yet
+    // line one up by hand in TeleOp_SpindexerTest and copy the "Servo angle" number here
+    public static final double SPINDEXER_ALIGN_DEG = Double.NaN;
 
     // how many slots from the intake spot to the transfer spot
     public static final double SPINDEXER_TRANSFER_OFFSET_SLOTS = 2;

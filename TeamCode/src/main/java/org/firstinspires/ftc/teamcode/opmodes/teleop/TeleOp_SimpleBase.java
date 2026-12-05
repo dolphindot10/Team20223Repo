@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.opmodes.auto.Auto_TC3;
+import org.firstinspires.ftc.teamcode.subsystems.BallColorSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalizationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
@@ -26,8 +27,8 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 // L1 face our closest hive cell and spin up. L1 again or the driver's sticks let go
 // hold R2 = transfer, works any time. controller vibrates when its READY until you press it
 // triangle flywheel on/off, circle stop, dpad up/down = rpm +/-50
-// dpad left/right = spindexer one slot
-// right stick left/right = straighten the spindexer, where you let go is the new slot 1
+// dpad left/right = spindexer to the next spot lined up with the transfer
+// right stick left/right = turn the spindexer slowly by hand
 // hold cross = transfer backwards
 public abstract class TeleOp_SimpleBase extends OpMode {
 
@@ -36,6 +37,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     private final TransferSubsystem transfer = new TransferSubsystem();
     private final SpindexerSubsystem spindexer = new SpindexerSubsystem();
     private final ShooterSubsystem shooter = new ShooterSubsystem();
+    private final BallColorSubsystem color = new BallColorSubsystem();
     private final LocalizationSubsystem localization = new LocalizationSubsystem();
     protected final AimingHelper aiming;
 
@@ -69,6 +71,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         spindexer.init(hardwareMap);
         shooter.init(hardwareMap);
         localization.init(hardwareMap);
+        color.init(hardwareMap);
     }
 
     @Override
@@ -98,6 +101,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         drive(pose);
         runIntake();
         runSpindexer();
+        color.update();
         boolean inRange = runFlywheel(pose);
 
         String waitingFor = waitingFor(pose, inRange);
@@ -105,13 +109,15 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         buzz(ready);
         runTransfer();
 
-        telemetry.addLine(ready ? ">>> READY TO SHOOT, hold R2 <<<" : "NOT READY: " + waitingFor);
+        telemetry.addLine((ready ? ">>> READY TO SHOOT, hold R2 <<<" : "NOT READY: " + waitingFor)
+                + "  |  ball: " + color.getColor());
         telemetry.addData("Aim", aimMessage);
         telemetry.addData("Hive", "%s %s cell, %.0f in away, %.0f deg off", aiming.isRed() ? "red" : "blue",
                 aiming.isFarCellUp() ? "far" : "audience", aiming.getDistance(pose), aiming.getRobotTurn(pose));
         telemetry.addData("Flywheel", "%.0f / %.0f rpm, trim %.0f", shooter.getActualRpm(), shooter.getTargetRpm(), rpmTrim);
         showMissing();
         if (spindexer.getProblem() != null) telemetry.addData("Spindexer", spindexer.getProblem());
+        telemetry.addData("Color sensor", "hue %.0f, %.1f cm", color.getHue(), color.getDistanceCm());
         telemetry.addData("Pose", "x %.1f  y %.1f  h %.0f", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         telemetry.addData("Loop ms", "%.0f", loopTimer.milliseconds());
         loopTimer.reset();
@@ -194,12 +200,13 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         if (nudge != 0) {
             spindexer.spin(nudge * Constants.SPINDEXER_POWER / 2);
         } else if (nudging) {
-            spindexer.zeroHere();
+            // the lined up spots come from the servo angle if we know it
+            if (!spindexer.isAligned()) spindexer.zeroHere();
+            else spindexer.stop();
         } else if (spindexer.hasPosition()) {
-            // one press = one slot
-            if (right && !lastRight) spindexer.next();
-            if (left && !lastLeft) spindexer.previous();
-            if ((right && !lastRight) || (left && !lastLeft)) spindexer.goToIntake();
+            // one press = next spot lined up with the transfer
+            if (right && !lastRight) spindexer.step(1);
+            if (left && !lastLeft) spindexer.step(-1);
         } else if (right || left) {
             spindexer.spin(right ? Constants.SPINDEXER_POWER : -Constants.SPINDEXER_POWER);
         } else if (handSpinning) {
