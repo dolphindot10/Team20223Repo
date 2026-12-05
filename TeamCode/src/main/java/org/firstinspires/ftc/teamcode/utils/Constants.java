@@ -358,6 +358,19 @@ public class Constants {
     public static final double[] TC3_FROM_GARDEN_C1 = {24, 26};
     public static final double[] TC3_FROM_GARDEN_C2 = {12, 118};
 
+    //AUTO WAIT SHOOT (Auto_WaitShoot, shoots from the start spot)
+    public static final double WAIT_SHOOT_WAIT_SEC = 8.0;
+    // transfer spinning and servo pushed in this long per ball
+    public static final double WAIT_SHOOT_PUSH_SEC = 0.8;
+    // spindexer runs this long to bring the next ball up
+    public static final double WAIT_SHOOT_SPINDEX_SEC = 0.18;
+    // guess, change if 0.18 s doesnt move it one slot
+    public static final double WAIT_SHOOT_SPINDEX_POWER = 1.0;
+    public static final double WAIT_SHOOT_FORWARD_IN = 8;
+    // no pinpoint = drive forward this long instead
+    public static final double WAIT_SHOOT_FORWARD_BLIND_SEC = 0.5;
+    public static final double WAIT_SHOOT_FORWARD_BLIND_POWER = 0.3;
+
     // how long we wait at the shoot spot for the partner to tip the hive
     public static final double TC3_TIP_WAIT_SEC = 5.0;
 
