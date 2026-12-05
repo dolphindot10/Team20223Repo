@@ -50,7 +50,7 @@ public class AutoShooter {
     // call every loop until it says DONE, TIMED_OUT or OUT_OF_RANGE. the wheel keeps spinning after
     public Status update(Pose pose, double nowSec) {
         if (status == Status.SPINNING_UP || status == Status.FIRING) {
-            distance = aiming.getShotDistance(pose);
+            distance = aiming.getDistance(pose);
             shooter.aimAt(distance);
         }
         shooter.update();
@@ -64,7 +64,7 @@ public class AutoShooter {
                 }
                 // lines the slot up and grips while the wheel comes up to speed,
                 // then only pushes once isReadyToFire
-                transfer.update(spindexer, true, shooter.isReadyToFire());
+                transfer.update(spindexer, true, shooter.isReady());
                 if (transfer.getState() == TransferSubsystem.State.FEEDING) {
                     status = Status.FIRING;
                 } else if (nowSec - startSec > ShooterConfig.AUTO_READY_TIMEOUT_SEC) {
