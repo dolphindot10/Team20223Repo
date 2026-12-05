@@ -284,10 +284,11 @@ public class Constants {
     //SHOOTING SPOT (red audience side, blue and far are mirrored)
 
     // where we always shoot from. 43 in from the cell, spot E on the test map
-    public static final double[] SHOOT_SPOT = {60, 12};
+    // x 63 keeps the robot clear of the flowers on the far and audience walls
+    public static final double[] SHOOT_SPOT = {63, 12};
 
     // robot center with its back touching the wall behind the spot. 9 = half of 18 in, measure it
-    public static final double[] SHOOT_START = {60, 9};
+    public static final double[] SHOOT_START = {63, 9};
 
     // 0 = use the lookup table. put a number here to always shoot this rpm from the spot
     public static final double SPOT_RPM = 0;
@@ -308,8 +309,16 @@ public class Constants {
     // it starts facing the hive, so this far off means its spinning
     public static final double SHOOT_AUTO_SPUN_DEG = 45;
 
-    // auto stops shooting here
-    public static final double SHOOT_AUTO_END_SEC = 29;
+    // auto stops shooting here and goes to park
+    public static final double SHOOT_PARK_BY_SEC = 20;
+
+    // park spot (red, blue is turned around the middle). robot center 14 in off the red wall
+    // so about 6 in of it is in the loading zone (red wall, tile 5)
+    public static final double[] PARK_SPOT = {14, 108};
+    // from the audience start it goes around the hive through here, clear of the red wall flower
+    public static final double[] PARK_WAYPOINT = {22, 24};
+    // a part of the park drive taking longer than this counts as done
+    public static final double PARK_LEG_TIMEOUT_SEC = 6;
 
     // robot center stays out of this box (hive frame plus robot)
     public static final double HIVE_KEEP_OUT_MIN_X = 32.6;

@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.DriveToSpot;
 
 // shared by the 4 shooting autos: move off the wall to the spot, face the hive,
-// shoot the 4 preloads with the lookup table, stay there
+// shoot the 4 preloads with the lookup table, then park in our loading zone
 // INIT: dpad up/down = seconds to wait before shooting
 public abstract class Auto_ShootBase extends OpMode {
 
@@ -30,7 +30,11 @@ public abstract class Auto_ShootBase extends OpMode {
     private final AimingHelper aiming = new AimingHelper(true);
     private final DriveToSpot driver = new DriveToSpot();
 
-    private enum State { DRIVE, SHOOT, DONE }
+    private enum State { DRIVE, SHOOT, PARK, DONE }
+
+    private Pose[] parkRoute;
+    private int parkLeg = 0;
+    private final ElapsedTime legTimer = new ElapsedTime();
 
     private State state = State.DRIVE;
     private int waitSec;
@@ -109,7 +113,7 @@ public abstract class Auto_ShootBase extends OpMode {
         double distance = aiming.getDistance(pose);
         double turn = aiming.getRobotTurn(pose);
 
-        if (state != State.DONE) {
+        if (state == State.DRIVE || state == State.SHOOT) {
             if (Constants.SPOT_RPM > 0) shooter.setRpm(Constants.SPOT_RPM);
             else shooter.aimAt(distance);
         }
@@ -129,6 +133,10 @@ public abstract class Auto_ShootBase extends OpMode {
 
             case SHOOT:
                 shoot(pose, distance, turn);
+                break;
+
+            case PARK:
+                park(pose);
                 break;
 
             case DONE:
@@ -169,9 +177,44 @@ public abstract class Auto_ShootBase extends OpMode {
         }
 
         if (ballsShot >= Constants.SPINDEXER_SLOTS) {
-            finish("shot all 4");
-        } else if (matchTimer.seconds() >= Constants.SHOOT_AUTO_END_SEC) {
-            finish(canHit ? "out of time" : "never lined up or out of table range");
+            startPark(pose, "shot all 4");
+        } else if (matchTimer.seconds() >= Constants.SHOOT_PARK_BY_SEC) {
+            startPark(pose, canHit ? "out of time" : "never lined up or out of table range");
+        }
+    }
+
+    // red audience start goes around the hive, red far goes straight. blue is the same turned around
+    private void startPark(Pose pose, String why) {
+        note = why;
+        transfer.stop();
+        spindexer.stop();
+        shooter.stop();
+        boolean longWay = isRed != far;
+        double[][] red = longWay ? new double[][]{Constants.PARK_WAYPOINT, Constants.PARK_SPOT}
+                : new double[][]{Constants.PARK_SPOT};
+        parkRoute = new Pose[red.length];
+        for (int i = 0; i < red.length; i++) {
+            parkRoute[i] = isRed ? new Pose(red[i][0], red[i][1]) : new Pose(144 - red[i][0], 144 - red[i][1]);
+        }
+        parkLeg = 0;
+        driver.start(pose, parkRoute[0]);
+        legTimer.reset();
+        state = State.PARK;
+    }
+
+    // one spot at a time, keeps the heading it has
+    private void park(Pose pose) {
+        boolean there = driver.drive(drivetrain, pose, 0);
+        if (driver.goingWrongWay(pose)) {
+            finish("WRONG WAY while parking");
+        } else if (there || legTimer.seconds() > Constants.PARK_LEG_TIMEOUT_SEC) {
+            parkLeg++;
+            if (parkLeg >= parkRoute.length) {
+                finish(note + ", parked");
+            } else {
+                driver.start(pose, parkRoute[parkLeg]);
+                legTimer.reset();
+            }
         }
     }
 
