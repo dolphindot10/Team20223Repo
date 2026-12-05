@@ -26,4 +26,7 @@ android {
 
 dependencies {
     implementation project(':FtcRobotController')
+
+    // laptop tests in src/test: ./gradlew :TeamCode:testDebugUnitTest
+    testImplementation 'junit:junit:4.13.2'
 }
