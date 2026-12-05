@@ -24,7 +24,7 @@ import java.util.List;
 // INIT (gamepad1): X = blue, B = red
 // gamepad1: sticks drive, RB slow, options = reset heading
 // gamepad2: LT intake, LB spit, dpad L/R slot, B auto aim (or hold RT)
-//           A flywheel, RB shoot, left stick click force shoot
+//           A flywheel, hold RB = spin up for this distance + shoot when ready, left stick click force shoot
 //           X/Y flywheel gap, dpad U/D hood, back = our hive tipped
 @TeleOp(name = "Biobuzz Custom TeleOp Master", group = "Competition")
 public class BiobuzzTeleop extends LinearOpMode {
@@ -193,29 +193,36 @@ public class BiobuzzTeleop extends LinearOpMode {
             }
             lastAState = gamepad2.a;
 
-            if (!flywheelOn) {
+            // holding RB spins the wheel up even if A left it off
+            boolean holdFire = gamepad2.right_bumper;
+            boolean spinning = flywheelOn || holdFire;
+            // rpm from the table when we know where we are (auto aim, or holding RB)
+            boolean byDistance = localization.isConnected() && (tracking || holdFire);
+
+            if (!spinning) {
                 shooter.stop();
-            } else if (tracking) {
+            } else if (byDistance) {
                 shooter.aimAt(distance);
             } else {
                 shooter.setRpm(Constants.BASE_SHOOTER_RPM);
             }
             shooter.update();
 
-            // when aiming, the shot also has to be in range and the turret there
-            boolean goodAim = !tracking
-                    || (shooter.inRange(distance) && turret.isReachable() && turret.isSettled());
-            boolean shooterReady = flywheelOn && shooter.isReady() && goodAim;
+            // a table shot has to be in range, and when aiming the turret has to be there
+            boolean goodAim = (!byDistance || shooter.inRange(distance))
+                    && (!tracking || (turret.isReachable() && turret.isSettled()));
+            boolean shooterReady = spinning && shooter.isReadyToFire() && goodAim;
 
             if (shooterReady && !lastShooterReady) {
                 gamepad2.rumble(150);
             }
             lastShooterReady = shooterReady;
 
-            // OPERATOR 2: FEED. Hold RB = shoot when ready. Hold LEFT STICK CLICK = force feed (skips the
-            // RPM/aim check). Both need the flywheel on, so a feed never starts into a stopped wheel.
-            boolean forceFeed = gamepad2.left_stick_button && flywheelOn;
-            boolean wantFeed = forceFeed || (gamepad2.right_bumper && flywheelOn);
+            // OPERATOR 2: FEED. Hold RB = spin up for this distance, feed only once isReadyToFire.
+            // Hold LEFT STICK CLICK = force feed (skips the RPM/aim check), needs the wheel spinning (A or RB),
+            // so a feed never starts into a stopped wheel.
+            boolean forceFeed = gamepad2.left_stick_button && spinning;
+            boolean wantFeed = forceFeed || holdFire;
             transfer.update(spindexer, wantFeed, forceFeed || shooterReady);
 
             // Not shooting: hold the selected slot at the intake.
@@ -233,7 +240,7 @@ public class BiobuzzTeleop extends LinearOpMode {
                             shooter.inRange(distance) ? "" : " | OUT OF RANGE",
                             turret.isReachable() ? "" : " | TURRET CANT REACH")
                     : (wantAim ? "NO PINPOINT, manual" : "manual"));
-            telemetry.addData("Shooter", shooterReady ? "READY TO FIRE" : (flywheelOn ? "SPINNING UP..." : "OFF"));
+            telemetry.addData("Shooter", shooterReady ? "READY TO FIRE" : (spinning ? "SPINNING UP..." : "OFF"));
             telemetry.addData("Shooter RPM", "%.0f (target %.0f) %s", shooter.getActualRpm(), shooter.getTargetRpm(),
                     shooter.isNectar() ? "NECTAR" : "POLLEN");
             telemetry.addData("Transfer", "%s%s | Slot %d", transfer.getState(),
