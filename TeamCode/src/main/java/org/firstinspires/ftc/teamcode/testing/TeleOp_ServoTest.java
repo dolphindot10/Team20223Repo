@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
 // move one servo up and down and see where it is
-// controller 1: dpad left/right = pick servo, dpad up/down = small step, Y/A = big step
+// controller 1: dpad left/right = pick servo, dpad up/down = 5 deg, Y/A = 25 deg
 // X = go to the middle (0.5), B = turn the servo off
 // test only so it grabs the servos itself
 @TeleOp(name = "TeleOp_ServoTest", group = "Testing")
@@ -43,10 +43,10 @@ public class TeleOp_ServoTest extends OpMode {
         if (gamepad1.dpad_left && !lastLeft) pick = (pick + names.length - 1) % names.length;
 
         double step = 0;
-        if (gamepad1.dpad_up && !lastUp) step = 0.01;
-        if (gamepad1.dpad_down && !lastDown) step = -0.01;
-        if (gamepad1.y && !lastY) step = 0.05;
-        if (gamepad1.a && !lastA) step = -0.05;
+        if (gamepad1.dpad_up && !lastUp) step = 5 / SERVO_RANGE_DEG;
+        if (gamepad1.dpad_down && !lastDown) step = -5 / SERVO_RANGE_DEG;
+        if (gamepad1.y && !lastY) step = 25 / SERVO_RANGE_DEG;
+        if (gamepad1.a && !lastA) step = -25 / SERVO_RANGE_DEG;
         if (step != 0) move(pos[pick] + step);
         if (gamepad1.x && !lastX) move(0.5);
         if (gamepad1.b && !lastB) off();
@@ -69,7 +69,13 @@ public class TeleOp_ServoTest extends OpMode {
             telemetry.addData("Position", "%.3f", pos[pick]);
             telemetry.addData("Angle", "%.0f deg (0 to %.0f)", pos[pick] * SERVO_RANGE_DEG, SERVO_RANGE_DEG);
         }
-        telemetry.addLine("dpad up/down = 0.01   Y/A = 0.05   X = middle   B = off");
+        if (servos[pick] != null) {
+            // so you can check its the right plug
+            telemetry.addData("Plugged into", "%s, servo port %d",
+                    servos[pick].getController().getConnectionInfo(), servos[pick].getPortNumber());
+        }
+        telemetry.addLine("dpad up/down = 5 deg   Y/A = 25 deg   X = middle   B = off");
+        telemetry.addLine("only twitches or spins nonstop = servo is in continuous mode, switch it to position mode");
         for (int i = 0; i < names.length; i++) {
             telemetry.addLine((i == pick ? "> " : "  ") + names[i] + "  "
                     + (servos[i] == null ? "missing" : on[i] ? String.format("%.3f  %.0f deg", pos[i], pos[i] * SERVO_RANGE_DEG) : "off"));
