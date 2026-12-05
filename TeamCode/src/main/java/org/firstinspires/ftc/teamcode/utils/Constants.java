@@ -32,7 +32,7 @@ public class Constants {
     // expansion hub. axon position wires and the color sensor by the transfer
     public static final String SPINDEXER_ANALOG_0_NAME = "spindexAnalog0";
     public static final String SPINDEXER_ANALOG_2_NAME = "spindexAnalog2";
-    public static final String TRANSFER_COLOR_NAME = "transferColor";
+    public static final String TRANSFER_COLOR_NAME = "Color_Sensor_Transfer";
 
     //TRANSFER
 
@@ -51,6 +51,15 @@ public class Constants {
     public static final double YELLOW_HUE_MAX = 130;
     public static final double BLUE_HUE_MIN = 180;
     public static final double BLUE_HUE_MAX = 300;
+
+    // auto: how long the color sensor gets to see yellow before the slot counts as empty
+    public static final double COLOR_WAIT_SEC = 0.5;
+    // auto: time to open the transfer again after a shot
+    public static final double TRANSFER_OPEN_SEC = 0.25;
+
+    // true = rpm comes from ShooterLUT (ShooterConfig picks formula or measured table)
+    // false = the old POLLEN_DISTANCES / POLLEN_RPM table here
+    public static final boolean USE_SHOOTER_LUT = true;
 
     // full power. teleop, autos and the shooter tests all use this
     public static final double TRANSFER_POWER = 1.0;

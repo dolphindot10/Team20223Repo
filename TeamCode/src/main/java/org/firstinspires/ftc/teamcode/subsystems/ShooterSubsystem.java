@@ -9,6 +9,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.LookupTable;
+import org.firstinspires.ftc.teamcode.utils.ShooterConfig;
+import org.firstinspires.ftc.teamcode.utils.ShooterLUT;
 
 // flywheel (2 motors on one shaft), the 2 mover servos, and the hood
 // looks up how fast to spin from how far away the hive is
@@ -25,6 +27,7 @@ public class ShooterSubsystem {
     private LookupTable nectarRpm;
     private LookupTable pollenHood;
     private LookupTable nectarHood;
+    private ShooterLUT lut;
 
     private boolean nectar = false; // false = pollen
     private double targetRpm = 0;
@@ -63,6 +66,7 @@ public class ShooterSubsystem {
         nectarRpm = new LookupTable(Constants.NECTAR_DISTANCES, Constants.NECTAR_RPM);
         pollenHood = new LookupTable(Constants.POLLEN_DISTANCES, Constants.POLLEN_HOOD);
         nectarHood = new LookupTable(Constants.NECTAR_DISTANCES, Constants.NECTAR_HOOD);
+        lut = ShooterLUT.fromConfig();
 
         setNectar(false);
         // POLLEN ONLY: no setNectar, no nectar tables, no mover buttons
@@ -104,12 +108,19 @@ public class ShooterSubsystem {
 
     // true if this distance is inside the table. outside it we dont shoot
     public boolean inRange(double distance) {
+        if (Constants.USE_SHOOTER_LUT) return lut.inRange(nearEdge(distance));
         return rpmTable().inRange(distance);
     }
 
     // what the table says for this distance (doesnt spin anything)
     public double getTableRpm(double distance) {
+        if (Constants.USE_SHOOTER_LUT) return lut.rpm(nearEdge(distance));
         return rpmTable().get(distance);
+    }
+
+    // ShooterLUT wants the distance to the near edge of the cell, we have the middle
+    private static double nearEdge(double distance) {
+        return distance - ShooterConfig.HIVE_CENTER_TO_NEAR_EDGE_IN - ShooterConfig.SHOOTER_EXIT_OFFSET_IN;
     }
 
     // spin up for a shot from this far away
@@ -119,7 +130,7 @@ public class ShooterSubsystem {
 
     // trim = extra rpm on top of the table
     public void aimAt(double distance, double trim) {
-        setRpm(rpmTable().get(distance) + trim);
+        setRpm(getTableRpm(distance) + trim);
 
         if (Constants.USE_HOOD && hood != null) {
             LookupTable hoodTable = nectar ? nectarHood : pollenHood;

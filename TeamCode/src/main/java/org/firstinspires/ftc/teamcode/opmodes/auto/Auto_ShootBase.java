@@ -5,6 +5,7 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.subsystems.BallColorSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalizationSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
@@ -29,6 +30,13 @@ public abstract class Auto_ShootBase extends OpMode {
     private final SpindexerSubsystem spindexer = new SpindexerSubsystem();
     private final AimingHelper aiming = new AimingHelper(true);
     private final DriveToSpot driver = new DriveToSpot();
+    private final BallColorSubsystem color = new BallColorSubsystem();
+
+    // one ball: line a slot up (transfer open), check yellow, close, shoot, open, next slot
+    private enum Step { ALIGN, CHECK, CLOSE, FEED, OPEN }
+    private Step step = Step.ALIGN;
+    private int emptySlots = 0;
+    private final ElapsedTime stepTimer = new ElapsedTime();
 
     private enum State { DRIVE, SHOOT, PARK, DONE }
 
@@ -60,7 +68,8 @@ public abstract class Auto_ShootBase extends OpMode {
         drivetrain.init(hardwareMap);
         localization.init(hardwareMap);
         shooter.init(hardwareMap);
-        transfer.init(hardwareMap);
+        transfer.init(hardwareMap); // opens it
+        color.init(hardwareMap);
         spindexer.init(hardwareMap);
 
         aiming.setAlliance(isRed);
@@ -83,6 +92,7 @@ public abstract class Auto_ShootBase extends OpMode {
         telemetry.addLine("back touching the wall, front facing the hive");
         telemetry.addLine("spindexer slot 1 at the intake BEFORE init");
         if (!localization.isConnected()) telemetry.addLine("NO PINPOINT, auto wont move");
+        if (!color.isConnected()) telemetry.addLine("MISSING: " + Constants.TRANSFER_COLOR_NAME + ", shoots every slot without checking");
         if (!drivetrain.isConnected()) telemetry.addLine("MISSING: " + drivetrain.missingMotors());
         if (!shooter.isConnected()) telemetry.addLine("MISSING: a flywheel motor");
         telemetry.update();
@@ -147,7 +157,7 @@ public abstract class Auto_ShootBase extends OpMode {
         Auto_TC3.lastPose = pose;
 
         telemetry.addData("State", state);
-        telemetry.addData("Balls shot", ballsShot);
+        telemetry.addData("Balls shot", "%d  (%s, sensor sees %s)", ballsShot, step, color.getColor());
         telemetry.addData("Note", note);
         telemetry.addData("Distance", "%.1f in, %.1f deg off", distance, turn);
         telemetry.addData("Flywheel", "%.0f / %.0f rpm", shooter.getActualRpm(), shooter.getTargetRpm());
@@ -161,26 +171,72 @@ public abstract class Auto_ShootBase extends OpMode {
         boolean canHit = Math.abs(turn) <= Constants.TC3_AIM_DEG
                 && driver.distance(pose) <= Constants.SPOT_CLOSE_ENOUGH_IN
                 && (Constants.SPOT_RPM > 0 || shooter.inRange(distance));
-        boolean waiting = matchTimer.seconds() < waitSec;
-        if (waiting) ballTimer.reset();
+        color.update();
+        // flywheel is already spinning, waiting just holds the first ball
+        if (matchTimer.seconds() < waitSec) {
+            stepTimer.reset();
+        } else {
+            switch (step) {
+                case ALIGN:
+                    // transfer stays open while the spindexer turns
+                    if (spindexer.isSettled()) next(Step.CHECK);
+                    break;
 
-        // fire when ready, or anyway after a while
-        boolean ready = canHit && shooter.isReady();
-        boolean waitedLong = canHit && ballTimer.seconds() >= Constants.TC3_READY_TIMEOUT_SEC;
-        transfer.update(spindexer, canHit && !waiting, ready || waitedLong);
+                case CHECK:
+                    // no color sensor = just try every slot
+                    if (!color.isConnected() || color.getColor().equals("YELLOW")) {
+                        emptySlots = 0;
+                        transfer.setClosed(true);
+                        next(Step.CLOSE);
+                    } else if (stepTimer.seconds() > Constants.COLOR_WAIT_SEC) {
+                        emptySlots++;
+                        spindexer.step(1);
+                        next(Step.ALIGN);
+                    }
+                    break;
 
-        // slot moved on = a ball went out
-        if (spindexer.getSlot() != lastSlot) {
-            lastSlot = spindexer.getSlot();
-            ballsShot++;
-            ballTimer.reset();
+                case CLOSE:
+                    // squeeze first, then fire when its at speed (or anyway after a while)
+                    boolean squeezed = stepTimer.seconds() >= TransferSubsystem.GRIP_SEC;
+                    boolean ready = canHit && shooter.isReady();
+                    boolean waitedLong = canHit && stepTimer.seconds() >= Constants.TC3_READY_TIMEOUT_SEC;
+                    if (squeezed && (ready || waitedLong)) {
+                        transfer.runManual(Constants.TRANSFER_POWER);
+                        next(Step.FEED);
+                    }
+                    break;
+
+                case FEED:
+                    if (stepTimer.seconds() >= TransferSubsystem.FEED_SEC) {
+                        transfer.runManual(0);
+                        transfer.setClosed(false);
+                        ballsShot++;
+                        next(Step.OPEN);
+                    }
+                    break;
+
+                case OPEN:
+                    if (stepTimer.seconds() >= Constants.TRANSFER_OPEN_SEC
+                            && ballsShot < Constants.SPINDEXER_SLOTS) {
+                        spindexer.step(1);
+                        next(Step.ALIGN);
+                    }
+                    break;
+            }
         }
 
         if (ballsShot >= Constants.SPINDEXER_SLOTS) {
-            startPark(pose, "shot all 4");
+            if (step == Step.OPEN && stepTimer.seconds() >= Constants.TRANSFER_OPEN_SEC) startPark(pose, "shot all 4");
+        } else if (emptySlots >= Constants.SPINDEXER_SLOTS) {
+            startPark(pose, "empty after " + ballsShot);
         } else if (matchTimer.seconds() >= Constants.SHOOT_PARK_BY_SEC) {
             startPark(pose, canHit ? "out of time" : "never lined up or out of table range");
         }
+    }
+
+    private void next(Step s) {
+        step = s;
+        stepTimer.reset();
     }
 
     // red audience start goes around the hive, red far goes straight. blue is the same turned around

@@ -25,10 +25,10 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 // back = robot is on the start spot
 //
 // CONTROLLER 2 (shooter, ps5)
-// L1 face our closest hive cell and spin up. L1 again or the driver's sticks let go
+// L1 auto aim is turned off (commented out in drive), the driver aims
 // hold R2 = transfer motor, works any time. controller vibrates when its READY until you press it
 // square = transfer servo open/closed
-// triangle flywheel on/off, circle stop, dpad up/down = rpm +/-50
+// triangle = shooter on/off, rpm comes from the LUT for how far we are. circle stop, dpad up/down = rpm +/-50
 // R1 / L2 = spindexer to the next / last spot lined up with the transfer
 // dpad left/right = turret 8 deg per press, hold to keep going. off until the first press
 // right stick left/right = turn the spindexer slowly by hand
@@ -53,7 +53,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     private boolean handSpinning = false;
     private boolean nudging = false;
     private double rpmTrim = 0;
-    private String aimMessage = "L1 to face the hive";
+    private String aimMessage = "auto aim off, driver aims";
 
     // last loop's buttons so one press = one step
     private boolean lastTurretLeft, lastTurretRight;
@@ -127,6 +127,8 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         telemetry.addData("Hive", "%s %s cell, %.0f in away, %.0f deg off", aiming.isRed() ? "red" : "blue",
                 aiming.isFarCellUp() ? "far" : "audience", aiming.getDistance(pose), aiming.getRobotTurn(pose));
         telemetry.addData("Flywheel", "%.0f / %.0f rpm, trim %.0f", shooter.getActualRpm(), shooter.getTargetRpm(), rpmTrim);
+        telemetry.addData("LUT", "%.0f in away -> %.0f rpm%s", aiming.getDistance(pose), shooter.getTableRpm(aiming.getDistance(pose)),
+                shooter.inRange(aiming.getDistance(pose)) ? "" : "  OUT OF RANGE");
         showMissing();
         if (spindexer.getProblem() != null) telemetry.addData("Spindexer", spindexer.getProblem());
         telemetry.addData("Color sensor", "hue %.0f, %.1f cm", color.getHue(), color.getDistanceCm());
@@ -152,11 +154,12 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         double strafe = deadband(gamepad1.left_stick_x);
         double turn = deadband(gamepad1.right_stick_x);
 
-        if (gamepad2.left_bumper && !lastL1) {
-            if (facingHive) stopFacing("let go");
-            else startFacing(pose);
-        }
-        lastL1 = gamepad2.left_bumper;
+        // AUTO AIM OFF (Vish 2026-12-05), the driver aims. take the // off to bring L1 back
+        // if (gamepad2.left_bumper && !lastL1) {
+        //     if (facingHive) stopFacing("let go");
+        //     else startFacing(pose);
+        // }
+        // lastL1 = gamepad2.left_bumper;
 
         // the driver always wins
         if (facingHive && (forward != 0 || strafe != 0 || turn != 0)) stopFacing("driver took over");
@@ -274,9 +277,9 @@ public abstract class TeleOp_SimpleBase extends OpMode {
 
     // null = ready to shoot
     private String waitingFor(Pose pose, boolean inRange) {
-        if (!flywheelOn) return "flywheel is off, press L1 or triangle";
+        if (!flywheelOn) return "shooter is off, press triangle";
         if (!inRange) return "OUT OF RANGE, move";
-        if (localization.isConnected() && !inPlace(pose)) return "not facing the hive, press L1";
+        if (localization.isConnected() && !inPlace(pose)) return "not facing the hive, turn to it";
         if (handSpinning || !spindexer.isSettled()) return "spindexer moving";
         if (!shooter.isReady()) return "spinning up";
         return null;
@@ -356,7 +359,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     // warn about anything not in the config or not set up
     private void showMissing() {
         if (!drivetrain.isConnected()) telemetry.addLine("MISSING: " + drivetrain.missingMotors());
-        if (!localization.isConnected()) telemetry.addLine("MISSING: pinpoint (L1 wont turn the robot)");
+        if (!localization.isConnected()) telemetry.addLine("MISSING: pinpoint (shooter uses the base rpm, not the LUT)");
         if (!intake.isConnected()) telemetry.addLine("MISSING: intake motor");
         if (!transfer.isConnected()) telemetry.addLine("MISSING: transfer motor");
         if (!spindexer.isConnected()) telemetry.addLine("MISSING: a spindexer servo");
