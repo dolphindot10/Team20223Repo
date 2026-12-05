@@ -361,17 +361,21 @@ public class Constants {
     //AUTO WAIT SHOOT (Auto_WaitShoot, shoots from the start spot)
     public static final double WAIT_SHOOT_WAIT_SEC = 8.0;
     // flywheel rpm for every shot. 0 = use the lut instead
-    public static final double WAIT_SHOOT_RPM = 2900;
+    public static final double WAIT_SHOOT_RPM = 3000;
     // transfer spinning and servo pushed in this long per ball
     public static final double WAIT_SHOOT_PUSH_SEC = 0.8;
     // spindexer runs this long to bring the next ball up
-    public static final double WAIT_SHOOT_SPINDEX_SEC = 0.10;
-    // guess, change if 0.18 s doesnt move it one slot
+    public static final double WAIT_SHOOT_SPINDEX_SEC = 0.15;
+    // guess, change if the pulse doesnt move it one slot
     public static final double WAIT_SHOOT_SPINDEX_POWER = 1.0;
-    public static final double WAIT_SHOOT_FORWARD_IN = 8;
-    // no pinpoint = drive forward this long instead
-    public static final double WAIT_SHOOT_FORWARD_BLIND_SEC = 0.5;
-    public static final double WAIT_SHOOT_FORWARD_BLIND_POWER = 0.3;
+    // after shooting: back up, turn left, go forward
+    public static final double WAIT_SHOOT_BACK_IN = 12;
+    public static final double WAIT_SHOOT_TURN_DEG = 90; // + = left
+    public static final double WAIT_SHOOT_FORWARD_IN = 10;
+    // no pinpoint = drive by time instead (guesses)
+    public static final double WAIT_SHOOT_BLIND_POWER = 0.3;
+    public static final double WAIT_SHOOT_BLIND_SEC_PER_IN = 0.06;
+    public static final double WAIT_SHOOT_BLIND_TURN_SEC = 1.0;
 
     //AUTO PARK (Auto_Park, starts in the corner facing the park spot)
     // how far forward. dpad up/down in INIT changes it by 6 in

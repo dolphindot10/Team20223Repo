@@ -15,7 +15,8 @@ import org.firstinspires.ftc.teamcode.utils.AimingHelper;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.DriveToSpot;
 
-// wait 8 s, shoot the 4 preloads from the start spot at 2900 rpm (WAIT_SHOOT_RPM), then drive forward 8 in
+// wait 8 s, shoot the 4 preloads from the start spot at WAIT_SHOOT_RPM,
+// then back up 12 in, turn left 90, go forward 10 in
 // per ball: transfer spins + servo pushes in for 0.8 s, open, spindexer runs a short pulse (WAIT_SHOOT_SPINDEX_SEC)
 // INIT on controller 1: X = blue, B = red, dpad left = audience wall, dpad right = far wall
 // all the times and powers live in Constants under //AUTO WAIT SHOOT
@@ -35,9 +36,13 @@ public class Auto_WaitShoot extends OpMode {
     //STEPS
     // the auto goes through these in order, one at a time
     // WAIT = sit still 8 s, SPIN_UP = wait for flywheel speed, PUSH = shoot a ball,
-    // OPEN = let the servo open, SPINDEX = turn the next ball up, FORWARD = drive 8 in, DONE = nothing left
-    private enum State { WAIT, SPIN_UP, PUSH, OPEN, SPINDEX, FORWARD, DONE }
+    // OPEN = let the servo open, SPINDEX = turn the next ball up,
+    // BACK = reverse 12 in, TURN = turn left 90, FORWARD = drive 10 in, DONE = nothing left
+    private enum State { WAIT, SPIN_UP, PUSH, OPEN, SPINDEX, BACK, TURN, FORWARD, DONE }
     private State state = State.WAIT;
+
+    // the way the robot should face while driving after shooting (radians)
+    private double holdHeading = 0;
 
     //SETTINGS AND COUNTERS
     private boolean isRed = true; // picked in INIT, red by default
@@ -103,7 +108,7 @@ public class Auto_WaitShoot extends OpMode {
 
         // robot doesnt move while shooting so the distance never changes
         distance = aiming.getDistance(startPose);
-        // WAIT_SHOOT_RPM (2900) every shot. set it to 0 to go back to the lut
+        // WAIT_SHOOT_RPM every shot. set it to 0 to go back to the lut
         if (Constants.WAIT_SHOOT_RPM > 0) shooter.setRpm(Constants.WAIT_SHOOT_RPM);
         else shooter.aimAt(distance); // lut picks the rpm for this distance
         // flywheel starts spinning now so its fast by the time the wait is over
@@ -151,8 +156,8 @@ public class Auto_WaitShoot extends OpMode {
                 // give the servo time to get out of the way before the spindexer turns
                 if (stepTimer.seconds() >= Constants.TRANSFER_OPEN_SEC) {
                     if (ballsShot >= Constants.SPINDEXER_SLOTS) {
-                        // all 4 shot, go drive forward
-                        startForward(pose);
+                        // all 4 shot, start backing up
+                        startBack(pose);
                     } else {
                         // more balls left, turn the spindexer to bring the next one up
                         spindexer.spin(Constants.WAIT_SHOOT_SPINDEX_POWER);
@@ -170,8 +175,11 @@ public class Auto_WaitShoot extends OpMode {
                 }
                 break;
 
+            case BACK:
+            case TURN:
             case FORWARD:
-                driveForward(pose);
+                // all 3 moves use the same driving code
+                driveLeg(pose);
                 break;
 
             case DONE:
@@ -196,34 +204,81 @@ public class Auto_WaitShoot extends OpMode {
         telemetry.update();
     }
 
-    // done shooting, 8 in the way the front points
-    private void startForward(Pose pose) {
+    // done shooting, start backing up 12 in
+    private void startBack(Pose pose) {
         // shooting is over so turn it all off
         shooter.stop();
         transfer.stop();
         spindexer.stop();
-        // spot 8 in straight ahead of where the robot is facing
-        double h = pose.heading();
-        driver.start(pose, new Pose(pose.x() + Constants.WAIT_SHOOT_FORWARD_IN * Math.cos(h),
-                pose.y() + Constants.WAIT_SHOOT_FORWARD_IN * Math.sin(h)));
-        next(State.FORWARD);
+        // keep facing the way we shot while backing up
+        holdHeading = pose.heading();
+        startLeg(pose, -Constants.WAIT_SHOOT_BACK_IN, State.BACK);
     }
 
-    // called every loop while driving forward
-    private void driveForward(Pose pose) {
+    // drive to a spot this many inches ahead of the robot (- = behind it)
+    private void startLeg(Pose pose, double inches, State s) {
+        driver.start(pose, new Pose(pose.x() + inches * Math.cos(holdHeading),
+                pose.y() + inches * Math.sin(holdHeading)));
+        next(s);
+    }
+
+    // done with one move, start the next one
+    private void nextLeg(Pose pose) {
+        if (state == State.BACK) {
+            // turn in place: same spot, new heading
+            holdHeading += Math.toRadians(Constants.WAIT_SHOOT_TURN_DEG);
+            driver.start(pose, new Pose(pose.x(), pose.y()));
+            next(State.TURN);
+        } else if (state == State.TURN) {
+            startLeg(pose, Constants.WAIT_SHOOT_FORWARD_IN, State.FORWARD);
+        } else {
+            finish(note.isEmpty() ? "done" : note);
+        }
+    }
+
+    // called every loop while backing up, turning or going forward
+    private void driveLeg(Pose pose) {
         // no pinpoint = just drive by time
         if (!localization.isConnected()) {
-            drivetrain.driveRobotCentric(Constants.WAIT_SHOOT_FORWARD_BLIND_POWER, 0, 0, 1.0);
-            if (stepTimer.seconds() >= Constants.WAIT_SHOOT_FORWARD_BLIND_SEC) finish("drove forward by time");
+            driveBlind(pose);
             return;
         }
-        // drive toward the spot, true once we're there
-        boolean there = driver.drive(drivetrain, pose, 0);
+        // how far we are from facing holdHeading, + = need to turn left
+        double off = holdHeading - pose.heading();
+        double turnDeg = Math.toDegrees(Math.atan2(Math.sin(off), Math.cos(off)));
+        // drive toward the spot and face holdHeading, true once both are done
+        boolean there = driver.drive(drivetrain, pose, turnDeg);
         // getting farther away = wheels or pinpoint are backwards, stop before it goes anywhere bad
-        if (driver.goingWrongWay(pose)) finish("WRONG WAY, check wheels and pinpoint");
-        else if (there) finish("done");
-        // stuck on something, give up
-        else if (stepTimer.seconds() > Constants.SPOT_TIMEOUT_SEC) finish("took too long, stopped");
+        if (driver.goingWrongWay(pose)) {
+            finish("WRONG WAY in " + state + ", check wheels and pinpoint");
+        } else if (there) {
+            nextLeg(pose);
+        } else if (stepTimer.seconds() > Constants.SPOT_TIMEOUT_SEC) {
+            // stuck on something (like the wall), skip to the next move
+            note = state + " took too long, skipped";
+            nextLeg(pose);
+        }
+    }
+
+    // no pinpoint: each move runs for a set time
+    private void driveBlind(Pose pose) {
+        double p = Constants.WAIT_SHOOT_BLIND_POWER;
+        double sec;
+        if (state == State.BACK) {
+            drivetrain.driveRobotCentric(-p, 0, 0, 1.0);
+            sec = Constants.WAIT_SHOOT_BACK_IN * Constants.WAIT_SHOOT_BLIND_SEC_PER_IN;
+        } else if (state == State.TURN) {
+            // rotate - = left
+            drivetrain.driveRobotCentric(0, 0, -p * Math.signum(Constants.WAIT_SHOOT_TURN_DEG), 1.0);
+            sec = Constants.WAIT_SHOOT_BLIND_TURN_SEC;
+        } else {
+            drivetrain.driveRobotCentric(p, 0, 0, 1.0);
+            sec = Constants.WAIT_SHOOT_FORWARD_IN * Constants.WAIT_SHOOT_BLIND_SEC_PER_IN;
+        }
+        if (stepTimer.seconds() >= sec) {
+            note = "drove by time";
+            nextLeg(pose);
+        }
     }
 
     // go to the next step and restart its timer
