@@ -29,6 +29,7 @@ public class SpindexerSubsystem {
     private double targetSlot = 0;
     private double startError = 0;
     private String problem = null; // why we gave up on the wire
+    private boolean aligned = false;
 
     private int slot = 0;
     private boolean reversed2 = Constants.SPINDEXER_SERVO_2_REVERSED;
@@ -60,7 +61,47 @@ public class SpindexerSubsystem {
         servoDeg = 0;
         sensor = analog0 != null ? analog0 : analog2;
         if (sensor != null) lastRawDeg = rawDeg();
+        alignTo(Constants.SPINDEXER_ALIGN_DEG);
         setPower(0);
+    }
+
+    // makes the slot spots line up with the transfer, using the servo angle at a lined up spot
+    // NaN = wherever it was at INIT counts as lined up
+    public void alignTo(double alignDeg) {
+        aligned = hasPosition() && !Double.isNaN(alignDeg);
+        if (!aligned) return;
+        track();
+        double off = rawDeg() - alignDeg;
+        if (Constants.SPINDEXER_ANALOG_REVERSED) off = -off;
+        servoDeg = ((off % 360) + 360) % 360;
+        lastRawDeg = rawDeg();
+        position = wrap(servoDeg / degPerSlot());
+    }
+
+    // one click: go to the next lined up spot that way (+1 or -1)
+    public void step(int direction) {
+        if (!hasPosition()) {
+            if (direction > 0) next();
+            else previous();
+            goToIntake();
+            return;
+        }
+        track();
+        double from = seeking ? targetSlot : position;
+        // already right on a spot counts as being there
+        double to = direction > 0 ? Math.floor(from + 0.1) + 1 : Math.ceil(from - 0.1) - 1;
+        slot = (int) wrap(to);
+        moveTo(slot);
+    }
+
+    // servo angle from the wire (0 to 360), NaN if there isnt one
+    public double getServoAngle() {
+        return sensor == null ? Double.NaN : rawDeg();
+    }
+
+    // true if the slot spots come from SPINDEXER_ALIGN_DEG
+    public boolean isAligned() {
+        return aligned;
     }
 
     // true if we know where it is from the axon wire
@@ -176,6 +217,14 @@ public class SpindexerSubsystem {
     // true once the move is done and had a moment to stop
     public boolean isSettled() {
         return !seeking && moveBy == 0 && moveTimer.seconds() >= moveSec + Constants.SPINDEXER_SETTLE_SEC;
+    }
+
+    // wherever it is now counts as slot 1 at the intake
+    public void zeroHere() {
+        stop();
+        slot = 0;
+        position = 0;
+        servoDeg = 0;
     }
 
     public int getSlot() {

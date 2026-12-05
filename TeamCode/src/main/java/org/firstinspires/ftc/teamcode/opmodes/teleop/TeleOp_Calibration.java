@@ -18,8 +18,8 @@ import java.util.List;
  * Finds servo positions for the subsystems. NOT for matches. Uses gamepad 1.
  *
  * No servo moves until you press A for it. Missing devices are skipped instead of crashing.
- * Saved values are only shown on screen: copy them into utils/Constants (grip spots go in
- * TransferSubsystem) before you stop.
+ * Saved values are only shown on screen: copy them into utils/Constants
+ * before you stop.
  *
  * Spindexer (continuous rotation): hold LEFT TRIGGER, time how long one slot takes.
  */
@@ -76,8 +76,8 @@ public class TeleOp_Calibration extends OpMode {
 
     @Override
     public void init() {
-        items.add(new Item("GRIP (transferServo)", TransferSubsystem.RELEASE_POS,
-                new String[]{"RELEASE_POS", "GRIP_POS"},
+        items.add(new Item("TRANSFER GAP (transferServo)", 0.5,
+                new String[]{"TRANSFER_POLLEN_POS"},
                 hardwareMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_NAME)));
 
         // same pulse range as the turret subsystem or the numbers wont match
@@ -89,13 +89,13 @@ public class TeleOp_Calibration extends OpMode {
                 new String[]{"TURRET_CENTER_POS", "90 deg left", "90 deg right"},
                 turretServo));
 
-        items.add(new Item("HOOD (hoodServo)", 0.25,
+        items.add(new Item("HOOD (hoodServo)", 0.5,
                 new String[]{"HOOD_DOWN_POS", "HOOD_UP_POS"},
                 hardwareMap.tryGet(Servo.class, Constants.HOOD_SERVO_NAME)));
 
         Servo mover2 = hardwareMap.tryGet(Servo.class, Constants.MOVER_SERVO_2_NAME);
         if (mover2 != null && Constants.MOVER_SERVO_2_REVERSED) mover2.setDirection(Servo.Direction.REVERSE);
-        items.add(new Item("FLYWHEEL GAP (both movers)", 0.1,
+        items.add(new Item("FLYWHEEL GAP (both movers)", 0.5,
                 new String[]{"MOVER_POLLEN_POS", "MOVER_NECTAR_POS"},
                 hardwareMap.tryGet(Servo.class, Constants.MOVER_SERVO_1_NAME), mover2));
 

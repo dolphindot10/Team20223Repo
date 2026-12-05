@@ -7,21 +7,19 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
-/** Grips a ball from the spindexer with a servo, then a motor carries it into the shooter. */
+/** A motor carries a ball from the spindexer into the shooter. A servo holds the pollen gap. */
 public class TransferSubsystem {
 
     public enum State { IDLE, INDEXING, GRIPPING, FEEDING, RELEASING }
 
     // ---- PLACEHOLDERS: MEASURE THESE (positions kept close together so the first test is gentle) ----
-    public static double RELEASE_POS = 0.40;
-    public static double GRIP_POS = 0.60;
-    public static double FEED_POWER = 0.9;
+    public static double FEED_POWER = Constants.TRANSFER_POWER;
     public static double GRIP_SEC = 0.25;
     public static double FEED_SEC = 0.60;
     public static double RELEASE_SEC = 0.25;
 
     private DcMotorEx transferMotor;
-    private Servo gripServo;
+    private Servo gapServo; // positional mode
 
     private State state = State.IDLE;
     private boolean ballFed = false;
@@ -30,7 +28,7 @@ public class TransferSubsystem {
     public void init(HardwareMap hwMap) {
         // tryGet = null instead of crashing if its not in the config
         transferMotor = hwMap.tryGet(DcMotorEx.class, Constants.TRANSFER_MOTOR_NAME);
-        gripServo = hwMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_NAME);
+        gapServo = hwMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_NAME);
 
         if (transferMotor != null) {
             transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -40,6 +38,9 @@ public class TransferSubsystem {
 
         // POLLEN ONLY: if the grip is fixed for one ball size, drop the servo
         // and have grip() and release() only run the motor
+
+        // hold the pollen gap
+        if (Constants.USE_TRANSFER_SERVO && gapServo != null) gapServo.setPosition(Constants.TRANSFER_POLLEN_POS);
 
         stop();
     }
@@ -120,16 +121,11 @@ public class TransferSubsystem {
     }
 
     private void grip() {
-        setGrip(GRIP_POS);
+        // the gap never changes
     }
 
     private void release() {
         runMotor(0.0);
-        setGrip(RELEASE_POS);
-    }
-
-    private void setGrip(double pos) {
-        if (Constants.USE_TRANSFER_SERVO && gripServo != null) gripServo.setPosition(pos);
     }
 
     private void runMotor(double power) {

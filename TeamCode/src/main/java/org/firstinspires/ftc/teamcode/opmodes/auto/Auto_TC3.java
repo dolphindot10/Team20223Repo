@@ -15,14 +15,13 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.SpindexerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.AimingHelper;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
 // test case 3: partner shoots 4 and tips the hive, we tip it again
 // start on the far wall, shoot preloads, grab the garden, shoot again, park
-// turret stays straight, the robot faces the hive
-// INIT: cross = blue, circle = red
+// turret doesnt move, the robot faces the hive
+// INIT: X = blue, B = red (logitech)
 @Autonomous(name = "Auto_TC3", group = "Autonomous")
 public class Auto_TC3 extends OpMode {
 
@@ -43,7 +42,6 @@ public class Auto_TC3 extends OpMode {
 
     Follower follower;
     ShooterSubsystem shooter = new ShooterSubsystem();
-    TurretSubsystem turret = new TurretSubsystem();
     TransferSubsystem transfer = new TransferSubsystem();
     IntakeSubsystem intake = new IntakeSubsystem();
     SpindexerSubsystem spindexer = new SpindexerSubsystem();
@@ -71,11 +69,9 @@ public class Auto_TC3 extends OpMode {
         }
 
         shooter.init(hardwareMap);
-        turret.init(hardwareMap);
         transfer.init(hardwareMap);
         spindexer.init(hardwareMap);
         intake.init(hardwareMap);
-        turret.center();
 
         // if pedro cant start (like no pinpoint in the config), show why instead of crashing
         try {
@@ -91,13 +87,13 @@ public class Auto_TC3 extends OpMode {
     @Override
     public void init_loop() {
         // pick alliance before start
-        if (gamepad1.cross) isRed = false;
-        if (gamepad1.circle) isRed = true;
+        if (gamepad1.x) isRed = false;
+        if (gamepad1.b) isRed = true;
 
         // keep pedro on the start spot so switching alliance moves it too
         if (follower != null) follower.setPose(spot(Constants.TC3_START));
 
-        telemetry.addData("Alliance", isRed ? "RED (cross = blue)" : "BLUE (circle = red)");
+        telemetry.addData("Alliance", isRed ? "RED (X = blue)" : "BLUE (B = red)");
         telemetry.addData("Pedro", follower == null ? "NOT SET UP, auto wont move" : "ok");
         if (pedroError != null) telemetry.addData("Why", pedroError);
         telemetry.addLine("put the robot on the far wall start spot");

@@ -1,9 +1,14 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_LEFT_MOTOR_NAME;
 import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_LEFT_REVERSED;
+import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_RIGHT_MOTOR_NAME;
 import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_RIGHT_REVERSED;
+import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_LEFT_MOTOR_NAME;
 import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_LEFT_REVERSED;
+import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_RIGHT_MOTOR_NAME;
 import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_RIGHT_REVERSED;
+import static org.firstinspires.ftc.teamcode.utils.Constants.PINPOINT_FRONT_FLIPPED;
 
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
@@ -27,10 +32,10 @@ public class Constants {
     public static MecanumConfig drivetrainConfig = new MecanumConfig(
             c -> {
                 // has to match the config on the phone exactly
-                c.frontLeftName.set("front_left_motor");
-                c.backLeftName.set("back_left_motor");
-                c.frontRightName.set("front_right_motor");
-                c.backRightName.set("back_right_motor");
+                c.frontLeftName.set(FRONT_LEFT_MOTOR_NAME);
+                c.backLeftName.set(BACK_LEFT_MOTOR_NAME);
+                c.frontRightName.set(FRONT_RIGHT_MOTOR_NAME);
+                c.backRightName.set(BACK_RIGHT_MOTOR_NAME);
 
                 // comes from utils/Constants MOTOR DIRECTIONS, only change it there
                 c.frontLeftDirection.set(FRONT_LEFT_REVERSED ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
@@ -47,10 +52,14 @@ public class Constants {
                 c.name.set("pinpoint");
                 c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
                 // how far the pods are from robot center in inches
-                c.xPodOffset.set(-2.7800128966804567);
-                c.yPodOffset.set(5.948307908426119);
-                c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-                c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+                // turning the front around flips both offsets and both directions
+                double flip = PINPOINT_FRONT_FLIPPED ? -1 : 1;
+                c.xPodOffset.set(flip * -2.7800128966804567);
+                c.yPodOffset.set(flip * 5.948307908426119);
+                c.xPodDirection.set(PINPOINT_FRONT_FLIPPED
+                        ? GoBildaPinpointDriver.EncoderDirection.REVERSED : GoBildaPinpointDriver.EncoderDirection.FORWARD);
+                c.yPodDirection.set(PINPOINT_FRONT_FLIPPED
+                        ? GoBildaPinpointDriver.EncoderDirection.FORWARD : GoBildaPinpointDriver.EncoderDirection.REVERSED);
                 c.globalDistanceUnit.set(DistanceUnit.INCH);
                 c.offsetUnits.set(DistanceUnit.INCH);
             }

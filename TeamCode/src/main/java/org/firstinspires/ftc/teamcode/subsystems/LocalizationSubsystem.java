@@ -15,7 +15,9 @@ public class LocalizationSubsystem {
 
     public void init(HardwareMap hwMap) {
         String name = Constants.localizerConfig.name.get();
-        if (hwMap.tryGet(GoBildaPinpointDriver.class, name) == null) return;
+        GoBildaPinpointDriver device = hwMap.tryGet(GoBildaPinpointDriver.class, name);
+        // reads 0 when the cable is out
+        if (device == null || device.getDeviceVersion() == 0) return;
         localizer = new PinpointLocalizer(hwMap, Constants.localizerConfig);
     }
 

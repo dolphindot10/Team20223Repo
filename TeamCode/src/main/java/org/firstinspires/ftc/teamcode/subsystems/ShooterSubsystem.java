@@ -114,7 +114,12 @@ public class ShooterSubsystem {
 
     // spin up for a shot from this far away
     public void aimAt(double distance) {
-        setRpm(rpmTable().get(distance));
+        aimAt(distance, 0);
+    }
+
+    // trim = extra rpm on top of the table
+    public void aimAt(double distance, double trim) {
+        setRpm(rpmTable().get(distance) + trim);
 
         if (Constants.USE_HOOD && hood != null) {
             LookupTable hoodTable = nectar ? nectarHood : pollenHood;
