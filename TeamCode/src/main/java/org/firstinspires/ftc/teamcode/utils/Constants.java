@@ -94,20 +94,23 @@ public class Constants {
     // only used if the axon wire doesnt work. seconds per slot at that power, a guess
     public static final double SPINDEXER_SEC_PER_SLOT = 0.3;
 
-    // spindexer turns per servo turn. 60 tooth on the servos, 24 on the spindexer (CAD)
-    public static final double SPINDEXER_GEAR_RATIO = 2.5;
+    // spindexer turns per servo turn. 3:1, small gear on the axons, big gear on the spindexer (Vish)
+    // so 90 deg of spindexer = 270 deg of servo
+    public static final double SPINDEXER_GEAR_RATIO = 1.0 / 3.0;
 
     // true if the position number goes DOWN when spinning right in TeleOp_SpindexerTest
     public static final boolean SPINDEXER_ANALOG_REVERSED = false;
 
-    // moving to a slot with the axon wire. degrees are servo degrees, 36 = one slot
+    // moving to a slot with the axon wire. degrees are servo degrees, 270 = one slot
     public static final double SPINDEXER_KP = 0.006;
     public static final double SPINDEXER_MIN_POWER = 0.06;
     public static final double SPINDEXER_MAX_POWER = 0.25;
     public static final double SPINDEXER_TOLERANCE_DEG = 2.5;
+    // plus 1 sec for every 100 deg it has to go
     public static final double SPINDEXER_MOVE_TIMEOUT_SEC = 1.5;
 
     // servo angle when a slot lines up with the transfer. NaN = not found yet
+    // only works if a slot is a whole fraction of a servo turn. with 3:1 it isnt, so its ignored
     // line one up by hand in TeleOp_SpindexerTest and copy the "Servo angle" number here
     public static final double SPINDEXER_ALIGN_DEG = Double.NaN;
 

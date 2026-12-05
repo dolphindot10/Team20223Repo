@@ -68,7 +68,9 @@ public class SpindexerSubsystem {
     // makes the slot spots line up with the transfer, using the servo angle at a lined up spot
     // NaN = wherever it was at INIT counts as lined up
     public void alignTo(double alignDeg) {
-        aligned = hasPosition() && !Double.isNaN(alignDeg);
+        // the servo angle only tells us the slot if slots repeat every whole servo turn
+        boolean wholeSlots = Math.abs(360.0 / degPerSlot() - Math.round(360.0 / degPerSlot())) < 1e-6;
+        aligned = hasPosition() && !Double.isNaN(alignDeg) && wholeSlots;
         if (!aligned) return;
         track();
         double off = rawDeg() - alignDeg;
@@ -292,7 +294,7 @@ public class SpindexerSubsystem {
         } else if (Math.abs(error) > startError + 40) {
             problem = "axon wire reads BACKWARDS, flip SPINDEXER_ANALOG_REVERSED";
             finishSeek();
-        } else if (moveTimer.seconds() > Constants.SPINDEXER_MOVE_TIMEOUT_SEC) {
+        } else if (moveTimer.seconds() > Constants.SPINDEXER_MOVE_TIMEOUT_SEC + startError / 100) {
             problem = "didnt get there. jammed or axon wire unplugged";
             finishSeek();
         } else {
