@@ -178,6 +178,14 @@ public class SpindexerSubsystem {
         return !seeking && moveBy == 0 && moveTimer.seconds() >= moveSec + Constants.SPINDEXER_SETTLE_SEC;
     }
 
+    // wherever it is now counts as slot 1 at the intake
+    public void zeroHere() {
+        stop();
+        slot = 0;
+        position = 0;
+        servoDeg = 0;
+    }
+
     public int getSlot() {
         return slot;
     }

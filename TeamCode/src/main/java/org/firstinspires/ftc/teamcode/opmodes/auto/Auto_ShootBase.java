@@ -1,0 +1,194 @@
+package org.firstinspires.ftc.teamcode.opmodes.auto;
+
+import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.subsystems.LocalizationSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.SpindexerSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
+import org.firstinspires.ftc.teamcode.utils.AimingHelper;
+import org.firstinspires.ftc.teamcode.utils.Constants;
+import org.firstinspires.ftc.teamcode.utils.DriveToSpot;
+
+// shared by the 4 shooting autos: move off the wall to the spot, face the hive,
+// shoot the 4 preloads with the lookup table, stay there
+// INIT: dpad up/down = seconds to wait before shooting
+public abstract class Auto_ShootBase extends OpMode {
+
+    private final boolean isRed;
+    private final boolean far; // true = start on the far wall
+
+    private final MecanumDriveSubsystem drivetrain = new MecanumDriveSubsystem();
+    private final LocalizationSubsystem localization = new LocalizationSubsystem();
+    private final ShooterSubsystem shooter = new ShooterSubsystem();
+    private final TransferSubsystem transfer = new TransferSubsystem();
+    private final SpindexerSubsystem spindexer = new SpindexerSubsystem();
+    private final AimingHelper aiming = new AimingHelper(true);
+    private final DriveToSpot driver = new DriveToSpot();
+
+    private enum State { DRIVE, SHOOT, DONE }
+
+    private State state = State.DRIVE;
+    private int waitSec;
+    private int ballsShot = 0;
+    private int lastSlot = 0;
+    private String note = "";
+    private boolean lastUp = false;
+    private boolean lastDown = false;
+    private final ElapsedTime matchTimer = new ElapsedTime();
+    private final ElapsedTime ballTimer = new ElapsedTime();
+    private final ElapsedTime loopTimer = new ElapsedTime();
+
+    protected Auto_ShootBase(boolean isRed, boolean far) {
+        this.isRed = isRed;
+        this.far = far;
+    }
+
+    @Override
+    public void init() {
+        for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
+        drivetrain.init(hardwareMap);
+        localization.init(hardwareMap);
+        shooter.init(hardwareMap);
+        transfer.init(hardwareMap);
+        spindexer.init(hardwareMap);
+
+        aiming.setAlliance(isRed);
+        // the cell on our side. if its down at the start we wait for a tip
+        boolean startsUp = aiming.isFarCellUp() == far;
+        if (!startsUp) aiming.hiveTipped();
+        waitSec = startsUp ? 0 : (int) Constants.TC3_TIP_WAIT_SEC;
+    }
+
+    @Override
+    public void init_loop() {
+        if (gamepad1.dpad_up && !lastUp) waitSec = Math.min(20, waitSec + 1);
+        if (gamepad1.dpad_down && !lastDown) waitSec = Math.max(0, waitSec - 1);
+        lastUp = gamepad1.dpad_up;
+        lastDown = gamepad1.dpad_down;
+        spindexer.update();
+
+        telemetry.addData("Auto", "%s, %s wall start", isRed ? "RED" : "BLUE", far ? "FAR" : "AUDIENCE");
+        telemetry.addLine("Wait before shooting: " + waitSec + " s (dpad up/down)");
+        telemetry.addLine("back touching the wall, front facing the hive");
+        telemetry.addLine("spindexer slot 1 at the intake BEFORE init");
+        if (!localization.isConnected()) telemetry.addLine("NO PINPOINT, auto wont move");
+        if (!drivetrain.isConnected()) telemetry.addLine("MISSING: " + drivetrain.missingMotors());
+        if (!shooter.isConnected()) telemetry.addLine("MISSING: a flywheel motor");
+        telemetry.update();
+    }
+
+    @Override
+    public void start() {
+        double[] s = Constants.SHOOT_START;
+        Pose spot = DriveToSpot.spot(isRed, far, s);
+        Pose start = new Pose(spot.x(), spot.y(), Math.toRadians(far ? 270 : 90));
+        localization.setPose(start);
+        driver.start(start, DriveToSpot.spot(isRed, far, Constants.SHOOT_SPOT));
+        matchTimer.reset();
+        ballTimer.reset();
+        lastSlot = spindexer.getSlot();
+    }
+
+    @Override
+    public void loop() {
+        // without the pinpoint we dont know where we are, so stay put
+        if (!localization.isConnected()) {
+            telemetry.addLine("NO PINPOINT, nothing to do");
+            telemetry.update();
+            return;
+        }
+        localization.update();
+        Pose pose = localization.pose();
+        double distance = aiming.getDistance(pose);
+        double turn = aiming.getRobotTurn(pose);
+
+        if (state != State.DONE) {
+            if (Constants.SPOT_RPM > 0) shooter.setRpm(Constants.SPOT_RPM);
+            else shooter.aimAt(distance);
+        }
+        shooter.update();
+
+        switch (state) {
+            case DRIVE:
+                boolean arrived = driver.drive(drivetrain, pose, turn);
+                if (driver.goingWrongWay(pose) || Math.abs(turn) > Constants.SHOOT_AUTO_SPUN_DEG) {
+                    finish("WRONG WAY, check wheels and pinpoint");
+                } else if (arrived || matchTimer.seconds() > Constants.SHOOT_AUTO_DRIVE_SEC) {
+                    drivetrain.stop();
+                    state = State.SHOOT;
+                    ballTimer.reset();
+                }
+                break;
+
+            case SHOOT:
+                shoot(pose, distance, turn);
+                break;
+
+            case DONE:
+                break;
+        }
+
+        spindexer.update();
+        Auto_TC3.lastPose = pose;
+
+        telemetry.addData("State", state);
+        telemetry.addData("Balls shot", ballsShot);
+        telemetry.addData("Note", note);
+        telemetry.addData("Distance", "%.1f in, %.1f deg off", distance, turn);
+        telemetry.addData("Flywheel", "%.0f / %.0f rpm", shooter.getActualRpm(), shooter.getTargetRpm());
+        telemetry.addData("Loop ms", "%.0f", loopTimer.milliseconds());
+        loopTimer.reset();
+        telemetry.update();
+    }
+
+    private void shoot(Pose pose, double distance, double turn) {
+        // wheels stay off from here so it cant drive away
+        boolean canHit = Math.abs(turn) <= Constants.TC3_AIM_DEG
+                && driver.distance(pose) <= Constants.SPOT_CLOSE_ENOUGH_IN
+                && (Constants.SPOT_RPM > 0 || shooter.inRange(distance));
+        boolean waiting = matchTimer.seconds() < waitSec;
+        if (waiting) ballTimer.reset();
+
+        // fire when ready, or anyway after a while
+        boolean ready = canHit && shooter.isReady();
+        boolean waitedLong = canHit && ballTimer.seconds() >= Constants.TC3_READY_TIMEOUT_SEC;
+        transfer.update(spindexer, canHit && !waiting, ready || waitedLong);
+
+        // slot moved on = a ball went out
+        if (spindexer.getSlot() != lastSlot) {
+            lastSlot = spindexer.getSlot();
+            ballsShot++;
+            ballTimer.reset();
+        }
+
+        if (ballsShot >= Constants.SPINDEXER_SLOTS) {
+            finish("shot all 4");
+        } else if (matchTimer.seconds() >= Constants.SHOOT_AUTO_END_SEC) {
+            finish(canHit ? "out of time" : "never lined up or out of table range");
+        }
+    }
+
+    private void finish(String why) {
+        note = why;
+        state = State.DONE;
+        drivetrain.stop();
+        transfer.stop();
+        spindexer.stop();
+        shooter.stop();
+    }
+
+    @Override
+    public void stop() {
+        drivetrain.stop();
+        transfer.stop();
+        spindexer.stop();
+        shooter.stop();
+    }
+}

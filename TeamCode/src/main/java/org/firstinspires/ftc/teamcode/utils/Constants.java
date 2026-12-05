@@ -3,16 +3,25 @@ package org.firstinspires.ftc.teamcode.utils;
 // numbers we might need to change go here
 public class Constants {
 
+    //WHICH END IS FRONT (limelight end, the shooter faces it)
+
+    // true if pushing the stick forward moves the other end first
+    // or if square in TeleOp_DrivetrainTest spins the back right wheel
+    public static final boolean DRIVE_FRONT_FLIPPED = false;
+
+    // true if pushing the robot front first makes x go DOWN after pressing options
+    public static final boolean PINPOINT_FRONT_FLIPPED = false;
+
     //CONFIG NAMES (match the driver hub exactly)
 
     // control hub
-    public static final String BACK_RIGHT_MOTOR_NAME = "back_right_motor";
+    public static final String BACK_RIGHT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "front_left_motor" : "back_right_motor";
     public static final String INTAKE_MOTOR_NAME = "intake_motor";
 
     // expansion hub
-    public static final String FRONT_LEFT_MOTOR_NAME = "front_left_motor";
-    public static final String FRONT_RIGHT_MOTOR_NAME = "front_right_motor";
-    public static final String BACK_LEFT_MOTOR_NAME = "back_left_motor";
+    public static final String FRONT_LEFT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "back_right_motor" : "front_left_motor";
+    public static final String FRONT_RIGHT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "back_left_motor" : "front_right_motor";
+    public static final String BACK_LEFT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "front_right_motor" : "back_left_motor";
     public static final String TRANSFER_MOTOR_NAME = "transfer_motor";
     public static final String SPINDEXER_SERVO_1_NAME = "spindex_1_servo";
     public static final String SPINDEXER_SERVO_2_NAME = "spindex_2_servo";
@@ -25,16 +34,26 @@ public class Constants {
     public static final String SPINDEXER_ANALOG_2_NAME = "spindexAnalog2";
     public static final String TRANSFER_COLOR_NAME = "transferColor";
 
-    // keep off until the real spots are found, the positions are guesses
+    //TRANSFER
+
+    // POLLEN ONLY: the transfer, mover and hood servos just hold 0.5
+    // put each gear on with its servo AT 0.5, then set that one true. true too early = it jumps
+    // (USE_MOVER and USE_HOOD are in SHOOTER)
     public static final boolean USE_TRANSFER_SERVO = false;
+    public static final double TRANSFER_POLLEN_POS = 0.5;
+
+    // full power. teleop, autos and the shooter tests all use this
+    public static final double TRANSFER_POWER = 1.0;
+
 
     //MOTOR DIRECTIONS (flip one if it spins the wrong way)
 
     // teleop and auto both use these. check with TeleOp_DrivetrainTest
-    public static final boolean FRONT_LEFT_REVERSED = false;
-    public static final boolean BACK_LEFT_REVERSED = true;
-    public static final boolean FRONT_RIGHT_REVERSED = true;
-    public static final boolean BACK_RIGHT_REVERSED = true;
+    // second value is for DRIVE_FRONT_FLIPPED, dont change it by itself
+    public static final boolean FRONT_LEFT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : false;
+    public static final boolean BACK_LEFT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : true;
+    public static final boolean FRONT_RIGHT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : true;
+    public static final boolean BACK_RIGHT_REVERSED = DRIVE_FRONT_FLIPPED ? !false : true;
     public static final boolean INTAKE_REVERSED = false;
     public static final boolean TRANSFER_REVERSED = false;
 
@@ -53,7 +72,7 @@ public class Constants {
     public static final double[] TELEOP_START = {72, 24, 0};
 
     // flywheel speed when its on but we're not auto aiming
-    public static final double BASE_SHOOTER_RPM = 2000;
+    public static final double BASE_SHOOTER_RPM = 2700;
 
     //SPINDEXER (2 axons in continuous mode on one gear)
 
@@ -137,6 +156,9 @@ public class Constants {
     // lined up when its this close (degrees)
     public static final double HIVE_AIM_DEG = 3;
 
+    // can shoot when its this close (degrees)
+    public static final double HIVE_READY_DEG = 5;
+
     // weakest turn that still moves the robot. raise it if it stops early
     public static final double HIVE_TURN_MIN_POWER = 0.15;
 
@@ -166,7 +188,7 @@ public class Constants {
 
     // hood spots for dpad up / down
     public static final double HOOD_UP_POS = 0.75;
-    public static final double HOOD_DOWN_POS = 0.25;
+    public static final double HOOD_DOWN_POS = 0.5;
 
     // goBILDA 5000 series, 28 ticks per motor turn
     public static final double SHOOTER_TICKS_PER_REV = 28;
@@ -189,13 +211,11 @@ public class Constants {
     public static final double IDLE_RPM = 0;
 
     // mover servo spots for each ball size. find by nudging in the tuning opmode
-    // guessed from the old X/Y buttons, swap if backwards
-    public static final double MOVER_POLLEN_POS = 0.1;
-    public static final double MOVER_NECTAR_POS = 0.9;
+    public static final double MOVER_POLLEN_POS = 0.5;
+    public static final double MOVER_NECTAR_POS = 0.5; // same on purpose, pollen only
     // POLLEN ONLY: mover just stays at MOVER_POLLEN_POS, NECTAR_POS can go
 
-    // keep these off until the real spots are found in TeleOp_ShooterSpotTest
-    // the numbers above are guesses and could jam the servos
+    // same as USE_TRANSFER_SERVO, only true once the gears are on with the servos AT 0.5
     public static final boolean USE_HOOD = false;
     public static final boolean USE_MOVER = false;
 
@@ -246,6 +266,42 @@ public class Constants {
 
     // moves smaller than this dont restart the wait (tracking makes tiny moves)
     public static final double TURRET_SETTLE_IGNORE_DEG = 2;
+
+    //SHOOTING SPOT (red audience side, blue and far are mirrored)
+
+    // where we always shoot from. 43 in from the cell, spot E on the test map
+    public static final double[] SHOOT_SPOT = {60, 12};
+
+    // robot center with its back touching the wall behind the spot. 9 = half of 18 in, measure it
+    public static final double[] SHOOT_START = {60, 9};
+
+    // 0 = use the lookup table. put a number here to always shoot this rpm from the spot
+    public static final double SPOT_RPM = 0;
+
+    // driving to the spot
+    public static final double SPOT_KP = 0.04;
+    public static final double SPOT_MIN_POWER = 0.15;
+    public static final double SPOT_MAX_POWER = 0.5;
+    public static final double SPOT_ARRIVE_IN = 1.5;
+    public static final double SPOT_TIMEOUT_SEC = 5.0;
+    // stop if we get this much farther from the spot
+    public static final double SPOT_WRONG_WAY_IN = 10;
+    // auto wont shoot if its further off the spot than this
+    public static final double SPOT_CLOSE_ENOUGH_IN = 4;
+
+    // auto only drives 3 in, so give up fast if something is wrong
+    public static final double SHOOT_AUTO_DRIVE_SEC = 2.0;
+    // it starts facing the hive, so this far off means its spinning
+    public static final double SHOOT_AUTO_SPUN_DEG = 45;
+
+    // auto stops shooting here
+    public static final double SHOOT_AUTO_END_SEC = 29;
+
+    // robot center stays out of this box (hive frame plus robot)
+    public static final double HIVE_KEEP_OUT_MIN_X = 32.6;
+    public static final double HIVE_KEEP_OUT_MAX_X = 111.4;
+    public static final double HIVE_KEEP_OUT_MIN_Y = 37.2;
+    public static final double HIVE_KEEP_OUT_MAX_Y = 106.8;
 
     //AUTO TC3 (red spots, blue is the same turned around the middle of the field)
 

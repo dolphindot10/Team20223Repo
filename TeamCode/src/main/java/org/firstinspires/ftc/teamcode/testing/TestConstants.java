@@ -43,7 +43,7 @@ public class TestConstants {
     public static final double MOVER_STEP = 0.002;
 
     // transfer motor power while feeding
-    public static final double FEED_POWER = 0.35;
+    public static final double FEED_POWER = org.firstinspires.ftc.teamcode.utils.Constants.TRANSFER_POWER;
 
     // transfer servo spot for each ball. NaN = not found yet, it wont move
     // find them in TeleOp_ShooterFeedTest then type them here
