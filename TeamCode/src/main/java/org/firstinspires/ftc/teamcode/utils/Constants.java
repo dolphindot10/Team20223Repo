@@ -363,13 +363,20 @@ public class Constants {
     // transfer spinning and servo pushed in this long per ball
     public static final double WAIT_SHOOT_PUSH_SEC = 0.8;
     // spindexer runs this long to bring the next ball up
-    public static final double WAIT_SHOOT_SPINDEX_SEC = 0.18;
+    public static final double WAIT_SHOOT_SPINDEX_SEC = 0.10;
     // guess, change if 0.18 s doesnt move it one slot
     public static final double WAIT_SHOOT_SPINDEX_POWER = 1.0;
     public static final double WAIT_SHOOT_FORWARD_IN = 8;
     // no pinpoint = drive forward this long instead
     public static final double WAIT_SHOOT_FORWARD_BLIND_SEC = 0.5;
     public static final double WAIT_SHOOT_FORWARD_BLIND_POWER = 0.3;
+
+    //AUTO PARK (Auto_Park, starts in the corner facing the park spot)
+    // how far forward. dpad up/down in INIT changes it by 6 in
+    public static final double PARK_FORWARD_IN = 36;
+    // no pinpoint = drive this power, this many seconds per foot
+    public static final double PARK_BLIND_POWER = 0.3;
+    public static final double PARK_BLIND_SEC_PER_FT = 0.7;
 
     // how long we wait at the shoot spot for the partner to tip the hive
     public static final double TC3_TIP_WAIT_SEC = 5.0;
