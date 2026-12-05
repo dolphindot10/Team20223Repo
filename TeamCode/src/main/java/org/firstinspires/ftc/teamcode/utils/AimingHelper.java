@@ -75,27 +75,12 @@ public class AimingHelper {
                 + Constants.TURRET_LEFT_IN * Math.cos(heading);
     }
 
-    // flat distance from the turret to the MIDDLE of the cell in inches
-    // for telemetry. the shooter wants getShotDistance
+    // flat distance from the turret to the cell in inches
+    // this is what goes into the lookup table
     public double getDistance(Pose pose) {
         double dx = getTargetX() - getTurretX(pose);
         double dy = getTargetY() - getTurretY(pose);
         return Math.hypot(dx, dy);
-    }
-
-    // what goes into the shooter lookup table: flat distance from where the ball
-    // leaves the shooter to the NEAR EDGE of the cell opening
-    public double getShotDistance(Pose pose) {
-        return shotDistanceFromCentre(getDistance(pose));
-    }
-
-    // turret -> cell middle  becomes  shooter exit -> near edge
-    // the turret points at the cell, so the exit offset and the edge are both on that line
-    // (the near edge part assumes we shoot along the 14 in side, see ShooterConfig)
-    public static double shotDistanceFromCentre(double centreDistance) {
-        return Math.max(0, centreDistance
-                - ShooterConfig.SHOOTER_EXIT_OFFSET_IN
-                - ShooterConfig.HIVE_CENTER_TO_NEAR_EDGE_IN);
     }
 
     // which way the turret has to point, in degrees

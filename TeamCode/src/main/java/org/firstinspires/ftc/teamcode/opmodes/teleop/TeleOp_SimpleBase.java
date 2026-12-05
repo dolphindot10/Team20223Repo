@@ -25,7 +25,8 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 //
 // CONTROLLER 2 (shooter, ps5)
 // L1 face our closest hive cell and spin up. L1 again or the driver's sticks let go
-// hold R2 = transfer, works any time. controller vibrates when its READY until you press it
+// hold R2 = transfer motor, works any time. controller vibrates when its READY until you press it
+// square = transfer servo open/closed
 // triangle flywheel on/off, circle stop, dpad up/down = rpm +/-50
 // dpad left/right = spindexer to the next spot lined up with the transfer
 // right stick left/right = turn the spindexer slowly by hand
@@ -49,7 +50,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     private String aimMessage = "L1 to face the hive";
 
     // last loop's buttons so one press = one step
-    private boolean lastL1, lastTriangle, lastUp, lastDown, lastLeft, lastRight, lastReady;
+    private boolean lastL1, lastTriangle, lastUp, lastDown, lastLeft, lastRight, lastReady, lastSquare;
     private boolean buzzing = false;
 
     protected final ElapsedTime turnTimer = new ElapsedTime();
@@ -112,6 +113,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         telemetry.addLine((ready ? ">>> READY TO SHOOT, hold R2 <<<" : "NOT READY: " + waitingFor)
                 + "  |  ball: " + color.getColor());
         telemetry.addData("Aim", aimMessage);
+        telemetry.addData("Transfer servo (square)", transfer.isClosed() ? "CLOSED" : "open");
         telemetry.addData("Hive", "%s %s cell, %.0f in away, %.0f deg off", aiming.isRed() ? "red" : "blue",
                 aiming.isFarCellUp() ? "far" : "audience", aiming.getDistance(pose), aiming.getRobotTurn(pose));
         telemetry.addData("Flywheel", "%.0f / %.0f rpm, trim %.0f", shooter.getActualRpm(), shooter.getTargetRpm(), rpmTrim);
@@ -269,6 +271,10 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     }
 
     private void runTransfer() {
+        // square flips the servo, the motor doesnt touch it
+        if (gamepad2.square && !lastSquare) transfer.setClosed(!transfer.isClosed());
+        lastSquare = gamepad2.square;
+
         if (gamepad2.right_trigger > 0.5) transfer.runManual(Constants.TRANSFER_POWER);
         else if (gamepad2.cross) transfer.runManual(-Constants.TRANSFER_POWER);
         else transfer.runManual(0);

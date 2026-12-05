@@ -106,7 +106,7 @@ public abstract class Auto_ShootBase extends OpMode {
         }
         localization.update();
         Pose pose = localization.pose();
-        double distance = aiming.getShotDistance(pose);
+        double distance = aiming.getDistance(pose);
         double turn = aiming.getRobotTurn(pose);
 
         if (state != State.DONE) {

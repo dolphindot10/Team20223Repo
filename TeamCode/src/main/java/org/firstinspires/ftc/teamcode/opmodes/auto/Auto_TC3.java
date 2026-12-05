@@ -127,7 +127,7 @@ public class Auto_TC3 extends OpMode {
         Pose pose = follower.pose();
 
         // flywheel tracks the distance the whole auto
-        double distance = aiming.getShotDistance(pose);
+        double distance = aiming.getDistance(pose);
         shooter.aimAt(distance);
         shooter.update();
 

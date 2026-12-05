@@ -16,9 +16,8 @@ public class TestConstants {
     public static final String SHOOTER_RIGHT_MOTOR_NAME = "right_turret_motor";
 
     // which way the right motor starts. triangle in the rpm test flips it
-    // follows the match setting so the one motor test checks what the match code really does.
-    // once you know the right way, set it in ShooterConfig
-    public static final boolean REVERSE_RIGHT_MOTOR = org.firstinspires.ftc.teamcode.utils.ShooterConfig.MOTOR_2_REVERSED;
+    // once you know the right way, set it here
+    public static final boolean REVERSE_RIGHT_MOTOR = false;
 
     // goBILDA 5000 series, 28 ticks per motor turn
     public static final double TICKS_PER_REV = 28;

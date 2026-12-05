@@ -49,7 +49,7 @@ public class Constants {
     // from PinpointTuner on the robot
     public static PinpointConfig localizerConfig = new PinpointConfig(
             c -> {
-                c.name.set("pinpoint"); // control hub I2C bus 2
+                c.name.set("pinpoint");
                 c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
                 // how far the pods are from robot center in inches
                 // turning the front around flips both offsets and both directions

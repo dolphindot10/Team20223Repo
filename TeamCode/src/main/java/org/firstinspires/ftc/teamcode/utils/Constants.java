@@ -13,58 +13,25 @@ public class Constants {
     public static final boolean PINPOINT_FRONT_FLIPPED = false;
 
     //CONFIG NAMES (match the driver hub exactly)
-    //
-    // the code only uses these NAMES, not the port numbers. set up the robot config on the
-    // driver hub like this, with these names and device types:
-    //
-    // CONTROL HUB
-    //   motor 0   left_turret_motor    goBILDA 5202/3/4 motor   left shooter
-    //   motor 1   right_turret_motor   goBILDA 5202/3/4 motor   right shooter
-    //   motor 2   back_right_motor     goBILDA 5202/3/4 motor
-    //   motor 3   back_left_motor      goBILDA 5202/3/4 motor
-    //   servo 0   transferServo        Servo
-    //   servo 1   hoodServo            Servo
-    //   servo 2   moverServo1          Servo                    shooter adjuster LEFT (pollen/nectar)
-    //   servo 3   moverServo2          Servo                    shooter adjuster RIGHT
-    //   I2C 2     pinpoint             goBILDA Pinpoint
-    //
-    // EXPANSION HUB
-    //   motor 0   transfer_motor       goBILDA 5202/3/4 motor
-    //   motor 1   front_left_motor     goBILDA 5202/3/4 motor
-    //   motor 2   intake_motor         goBILDA 5202/3/4 motor
-    //   motor 3   front_right_motor    goBILDA 5202/3/4 motor
-    //   servo 3   turretServo          Servo
-    //   servo 4   spindex_1_servo      Continuous Rotation Servo  (axon in continuous mode)
-    //   servo 5   spindex_2_servo      Continuous Rotation Servo
-    //   analog 0  spindexAnalog0       Analog Input             axon position wire
-    //   analog 2  spindexAnalog2       Analog Input             axon position wire
-    //   I2C 3     transferColor        its real sensor type     next to the transfer. needs color AND distance
-    //                                                            (e.g. REV Color Sensor V3)
 
-    // drive. the flipped names are only for DRIVE_FRONT_FLIPPED, the ports dont change
-    public static final String BACK_RIGHT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "front_left_motor" : "back_right_motor";   // control hub motor 2
-    public static final String BACK_LEFT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "front_right_motor" : "back_left_motor";    // control hub motor 3
-    public static final String FRONT_LEFT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "back_right_motor" : "front_left_motor";   // expansion hub motor 1
-    public static final String FRONT_RIGHT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "back_left_motor" : "front_right_motor";  // expansion hub motor 3
-
-    // expansion hub motors 0 and 2
-    public static final String TRANSFER_MOTOR_NAME = "transfer_motor";
+    // control hub
+    public static final String BACK_RIGHT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "front_left_motor" : "back_right_motor";
     public static final String INTAKE_MOTOR_NAME = "intake_motor";
 
-    // expansion hub servos 4 and 5
+    // expansion hub
+    public static final String FRONT_LEFT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "back_right_motor" : "front_left_motor";
+    public static final String FRONT_RIGHT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "back_left_motor" : "front_right_motor";
+    public static final String BACK_LEFT_MOTOR_NAME = DRIVE_FRONT_FLIPPED ? "front_right_motor" : "back_left_motor";
+    public static final String TRANSFER_MOTOR_NAME = "transfer_motor";
     public static final String SPINDEXER_SERVO_1_NAME = "spindex_1_servo";
     public static final String SPINDEXER_SERVO_2_NAME = "spindex_2_servo";
 
-    // control hub servo 0. slides the transfer wheels to fit the ball
+    // control hub. slides the transfer wheels to fit the ball
     public static final String TRANSFER_SERVO_NAME = "transferServo";
 
-    // expansion hub analog 0 and 2, the axon position wires.
-    // we dont know which wire goes with which servo, and it doesnt matter:
-    // both servos turn the same gear, so the code reads analog 0 (or 2 if 0 is missing)
+    // expansion hub. axon position wires and the color sensor by the transfer
     public static final String SPINDEXER_ANALOG_0_NAME = "spindexAnalog0";
     public static final String SPINDEXER_ANALOG_2_NAME = "spindexAnalog2";
-
-    // expansion hub I2C 3, by the transfer
     public static final String TRANSFER_COLOR_NAME = "transferColor";
 
     //TRANSFER
@@ -217,25 +184,42 @@ public class Constants {
 
     //SHOOTER
 
-    // 1 = left (control hub motor 0), 2 = right (control hub motor 1)
+    // 1 = left, 2 = right. both on the control hub
     public static final String SHOOTER_MOTOR_1_NAME = "left_turret_motor";
     public static final String SHOOTER_MOTOR_2_NAME = "right_turret_motor";
 
-    // shooter adjusters, switch between POLLEN and NECTAR. they face each other so one is flipped
-    // 1 = LEFT (control hub servo 2), 2 = RIGHT (control hub servo 3)
+    // shooter adjusters, left and right. they face each other so one is flipped
     public static final String MOVER_SERVO_1_NAME = "moverServo1";
     public static final String MOVER_SERVO_2_NAME = "moverServo2";
     public static final boolean MOVER_SERVO_2_REVERSED = true;
 
-    // control hub servo 1
     public static final String HOOD_SERVO_NAME = "hoodServo";
 
-    // motor directions, encoder ticks, gear ratio, velocity PIDF, ready check
-    // and the fixed 70 deg hood RPM table are in ShooterConfig
+    // both false matches what the rpm test was left at
+    // if the motors fight each other, set ONE of these true
+    public static final boolean SHOOTER_MOTOR_1_REVERSED = false;
+    public static final boolean SHOOTER_MOTOR_2_REVERSED = false;
 
     // hood spots for dpad up / down
     public static final double HOOD_UP_POS = 0.75;
     public static final double HOOD_DOWN_POS = 0.5;
+
+    // goBILDA 5000 series, 28 ticks per motor turn
+    public static final double SHOOTER_TICKS_PER_REV = 28;
+
+    // motor turns per wheel turn. 1.0 = direct drive. ask ashwin
+    public static final double FLYWHEEL_GEAR_RATIO = 1.0;
+
+    // velocity PIDF. tune F first, then P, BEFORE filling the tables
+    // F = 32767 / max ticks per sec (~2800)
+    public static final double SHOOTER_P = 1.2;
+    public static final double SHOOTER_I = 0;
+    public static final double SHOOTER_D = 0;
+    public static final double SHOOTER_F = 11.7;
+
+    // ready = this close to the target for this many loops in a row
+    public static final double SHOOTER_READY_RPM = 50;
+    public static final int SHOOTER_READY_LOOPS = 3;
 
     // speed when we're not aiming. 0 = off
     public static final double IDLE_RPM = 0;
@@ -253,8 +237,7 @@ public class Constants {
     // if someone moves the hood, retune
     public static final String HOOD_SETTING_NOTE = "not tuned yet";
 
-    // shooting tables. distance (inches, to the cell MIDDLE) -> wheel RPM
-    // only used when ShooterConfig.LUT_MODE = LEGACY_POLLEN_TABLE. kept to compare against the 70 deg curve
+    // shooting tables. distance (inches) -> wheel RPM
     // placeholder numbers, fill these in with TeleOp_ShooterTuning
     // distances have to go smallest to biggest. keep RPM under ~5000
     public static final double[] POLLEN_DISTANCES = {36, 48, 60, 72, 96, 120};
@@ -270,7 +253,7 @@ public class Constants {
 
     //TURRET
 
-    // expansion hub servo 3
+    // placeholder config name
     public static final String TURRET_SERVO_NAME = "turretServo";
 
     // 5 turn servo wants the full 500-2500 pulse to use all 5 turns
