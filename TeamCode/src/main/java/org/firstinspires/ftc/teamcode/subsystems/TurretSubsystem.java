@@ -2,14 +2,14 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PwmControl;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
 // the turret. turns an angle (degrees, 0 = straight ahead, + = left) into a servo spot
 public class TurretSubsystem {
 
-    private ServoImplEx servo;
+    private Servo servo;
 
     private double targetDeg = 0;
     private boolean reachable = true;
@@ -18,11 +18,11 @@ public class TurretSubsystem {
     private long settledAtMs = 0;
 
     public void init(HardwareMap hwMap) {
-        servo = hwMap.tryGet(ServoImplEx.class, Constants.TURRET_SERVO_NAME);
-        if (servo == null) return; // not in the config yet
+        servo = hwMap.tryGet(Servo.class, Constants.TURRET_SERVO_NAME);
+        if (!(servo instanceof PwmControl)) return; // not in the config yet
 
         // 5 turn servo only uses all 5 turns with the wider pulse range
-        servo.setPwmRange(new PwmControl.PwmRange(Constants.TURRET_PWM_MIN_US, Constants.TURRET_PWM_MAX_US));
+        ((PwmControl) servo).setPwmRange(new PwmControl.PwmRange(Constants.TURRET_PWM_MIN_US, Constants.TURRET_PWM_MAX_US));
     }
 
     // point the turret at this angle

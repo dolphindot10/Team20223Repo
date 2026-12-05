@@ -256,8 +256,12 @@ public class Constants {
 
     //TURRET
 
+    // player 2 dpad left/right moves the turret this much per press. hold = again every TURRET_REPEAT_SEC
+    public static final double TURRET_STEP_DEG = 8;
+    public static final double TURRET_REPEAT_SEC = 0.3;
+
     // placeholder config name
-    public static final String TURRET_SERVO_NAME = "turretServo";
+    public static final String TURRET_SERVO_NAME = "turret_move_servo";
 
     // 5 turn servo wants the full 500-2500 pulse to use all 5 turns
     // double check on the goBILDA page for 2000-0025-0502

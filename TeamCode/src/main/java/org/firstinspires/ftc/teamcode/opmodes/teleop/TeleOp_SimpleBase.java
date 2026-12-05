@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.SpindexerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.AimingHelper;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
@@ -28,7 +29,8 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 // hold R2 = transfer motor, works any time. controller vibrates when its READY until you press it
 // square = transfer servo open/closed
 // triangle flywheel on/off, circle stop, dpad up/down = rpm +/-50
-// dpad left/right = spindexer to the next spot lined up with the transfer
+// R1 / L2 = spindexer to the next / last spot lined up with the transfer
+// dpad left/right = turret 8 deg per press, hold to keep going. off until the first press
 // right stick left/right = turn the spindexer slowly by hand
 // hold cross = transfer backwards
 public abstract class TeleOp_SimpleBase extends OpMode {
@@ -37,6 +39,10 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     private final IntakeSubsystem intake = new IntakeSubsystem();
     private final TransferSubsystem transfer = new TransferSubsystem();
     private final SpindexerSubsystem spindexer = new SpindexerSubsystem();
+    private final TurretSubsystem turret = new TurretSubsystem();
+    private boolean turretOn = false; // servo gets no signal until the first press
+    private double turretDeg = 0;
+    private final ElapsedTime turretTimer = new ElapsedTime();
     private final ShooterSubsystem shooter = new ShooterSubsystem();
     private final BallColorSubsystem color = new BallColorSubsystem();
     private final LocalizationSubsystem localization = new LocalizationSubsystem();
@@ -50,6 +56,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     private String aimMessage = "L1 to face the hive";
 
     // last loop's buttons so one press = one step
+    private boolean lastTurretLeft, lastTurretRight;
     private boolean lastL1, lastTriangle, lastUp, lastDown, lastLeft, lastRight, lastReady, lastSquare;
     private boolean buzzing = false;
 
@@ -70,6 +77,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         intake.init(hardwareMap);
         transfer.init(hardwareMap);
         spindexer.init(hardwareMap);
+        turret.init(hardwareMap); // doesnt move it
         shooter.init(hardwareMap);
         localization.init(hardwareMap);
         color.init(hardwareMap);
@@ -102,6 +110,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         drive(pose);
         runIntake();
         runSpindexer();
+        runTurret();
         color.update();
         boolean inRange = runFlywheel(pose);
 
@@ -113,6 +122,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         telemetry.addLine((ready ? ">>> READY TO SHOOT, hold R2 <<<" : "NOT READY: " + waitingFor)
                 + "  |  ball: " + color.getColor());
         telemetry.addData("Aim", aimMessage);
+        telemetry.addData("Turret (dpad L/R)", turret.isConnected() ? (turretOn ? String.format("%.0f deg (+ = left)", turretDeg) : "off, first press moves it") : "NOT IN CONFIG");
         telemetry.addData("Transfer servo (square)", transfer.isClosed() ? "CLOSED" : "open");
         telemetry.addData("Hive", "%s %s cell, %.0f in away, %.0f deg off", aiming.isRed() ? "red" : "blue",
                 aiming.isFarCellUp() ? "far" : "audience", aiming.getDistance(pose), aiming.getRobotTurn(pose));
@@ -194,8 +204,8 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     }
 
     private void runSpindexer() {
-        boolean right = gamepad2.dpad_right;
-        boolean left = gamepad2.dpad_left;
+        boolean right = gamepad2.right_bumper;
+        boolean left = gamepad2.left_trigger > 0.5;
         // works while the transfer is running too
         double nudge = deadband(gamepad2.right_stick_x);
 
@@ -216,9 +226,27 @@ public abstract class TeleOp_SimpleBase extends OpMode {
         }
         nudging = nudge != 0;
         handSpinning = nudging || (!spindexer.hasPosition() && (right || left));
-        lastRight = gamepad2.dpad_right;
-        lastLeft = gamepad2.dpad_left;
+        lastRight = right;
+        lastLeft = left;
         spindexer.update();
+    }
+
+    // small turret adjustments, + = left
+    private void runTurret() {
+        boolean left = gamepad2.dpad_left;
+        boolean right = gamepad2.dpad_right;
+        if (!left && !right) return;
+        // first press right away, then again every so often while held
+        boolean firstPress = !lastTurretLeft && !lastTurretRight;
+        lastTurretLeft = left;
+        lastTurretRight = right;
+        if (!firstPress && turretTimer.seconds() < Constants.TURRET_REPEAT_SEC) return;
+
+        turretDeg += left ? Constants.TURRET_STEP_DEG : -Constants.TURRET_STEP_DEG;
+        turretDeg = Math.max(Constants.TURRET_MIN_DEG, Math.min(Constants.TURRET_MAX_DEG, turretDeg));
+        turret.setAngle(turretDeg);
+        turretOn = true;
+        turretTimer.reset();
     }
 
     // speed comes from the lookup table. false = too close or too far for the table
