@@ -98,7 +98,7 @@ public class TeleOp_ShooterTuning extends OpMode {
         double distance = manualDistance;
         if (follower != null) {
             follower.update();
-            distance = aiming.getDistance(follower.pose());
+            distance = aiming.getShotDistance(follower.pose());
         }
 
         shooter.setRpm(rpm);

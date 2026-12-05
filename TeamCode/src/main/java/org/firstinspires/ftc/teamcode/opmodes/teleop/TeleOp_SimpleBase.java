@@ -232,7 +232,7 @@ public abstract class TeleOp_SimpleBase extends OpMode {
             if (facingHive) stopFacing("stopped");
         }
 
-        double distance = aiming.getDistance(pose);
+        double distance = aiming.getShotDistance(pose);
         boolean inRange = fixedRpm() > 0 || !localization.isConnected() || shooter.inRange(distance);
         if (!flywheelOn) shooter.stop();
         else if (fixedRpm() > 0) shooter.setRpm(fixedRpm() + rpmTrim);

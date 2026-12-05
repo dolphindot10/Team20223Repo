@@ -161,7 +161,7 @@ public class BiobuzzTeleop extends LinearOpMode {
             boolean wantAim = autoAimActive || gamepad2.right_trigger > 0.1;
             // cant auto aim without knowing where we are
             boolean tracking = wantAim && localization.isConnected();
-            double distance = aiming.getDistance(pose);
+            double distance = aiming.getShotDistance(pose);
 
             if (tracking) {
                 turret.setAngle(aiming.getTurretAngle(pose));
