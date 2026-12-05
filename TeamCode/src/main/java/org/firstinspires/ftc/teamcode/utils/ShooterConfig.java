@@ -64,9 +64,10 @@ public class ShooterConfig {
     //FLYWHEEL MOTORS (two goBILDA 5203 bare motors on one shaft, 1:1)
 
     // the motors face each other on the shaft, so ONE has to be reversed or they fight.
-    // which one is a guess. to check: run TeleOp_ShooterOneMotorTest on each motor alone at low power.
-    // both have to spin the wheel the shooting way (ball goes OUT). if one goes backwards, flip it here.
-    // if BOTH go backwards, flip both
+    // which one is a guess. to check: run TeleOp_ShooterOneMotorTest on each motor alone at low power
+    // (~500 rpm, triangle switches motor). both have to spin the wheel the shooting way (ball goes OUT).
+    // if one goes backwards, flip it here. if BOTH go backwards, flip both.
+    // that test always runs the left motor FORWARD, so if you set MOTOR_1_REVERSED true, check left by eye
     public static boolean MOTOR_1_REVERSED = false; // left_turret_motor
     public static boolean MOTOR_2_REVERSED = true;  // right_turret_motor
 
