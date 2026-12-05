@@ -119,6 +119,21 @@ public class TransferSubsystem {
         enter(State.IDLE);
     }
 
+    // teleop button: open or closed
+    public void setClosed(boolean close) {
+        if (close) grip();
+        else setServoOpen();
+    }
+
+    public boolean isClosed() {
+        return closed;
+    }
+
+    private void setServoOpen() {
+        closed = false;
+        setServo(openPos);
+    }
+
     // teleop: hold the button = close, wait for the grip, then run the motor
     public void shoot(double power) {
         state = State.IDLE;
