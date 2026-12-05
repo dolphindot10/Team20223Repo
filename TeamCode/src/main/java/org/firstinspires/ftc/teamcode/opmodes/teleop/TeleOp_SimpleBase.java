@@ -269,9 +269,10 @@ public abstract class TeleOp_SimpleBase extends OpMode {
     }
 
     private void runTransfer() {
-        if (gamepad2.right_trigger > 0.5) transfer.runManual(Constants.TRANSFER_POWER);
-        else if (gamepad2.cross) transfer.runManual(-Constants.TRANSFER_POWER);
-        else transfer.runManual(0);
+        // closes on the ball first, opens again when let go
+        if (gamepad2.right_trigger > 0.5) transfer.shoot(Constants.TRANSFER_POWER);
+        else if (gamepad2.cross) transfer.shoot(-Constants.TRANSFER_POWER);
+        else transfer.openAndStop();
     }
 
     //TeleOp_ShootSpot swaps these out
