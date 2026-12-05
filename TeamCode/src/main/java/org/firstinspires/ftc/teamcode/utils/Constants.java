@@ -37,9 +37,9 @@ public class Constants {
     //TRANSFER
 
     // transfer servo: open = spindexer can turn, closed = squeezes the pollen to send it up
-    // NaN = not found yet, it wont move. find them in TeleOp_Calibration
-    public static final double TRANSFER_OPEN_POS = Double.NaN;
-    public static final double TRANSFER_CLOSED_POS = Double.NaN;
+    // found with TeleOp_ServoTest on the robot (open 180 deg, closed 300 deg)
+    public static final double TRANSFER_OPEN_POS = 0.600;
+    public static final double TRANSFER_CLOSED_POS = 1.000;
 
     // POLLEN ONLY: the mover and hood servos just hold 0.5 (USE_MOVER and USE_HOOD in SHOOTER)
     // put each gear on with its servo AT 0.5, then set that one true. true too early = it jumps
