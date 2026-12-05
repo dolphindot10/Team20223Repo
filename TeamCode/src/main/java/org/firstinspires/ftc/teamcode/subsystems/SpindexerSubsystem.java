@@ -87,11 +87,18 @@ public class SpindexerSubsystem {
             return;
         }
         track();
-        double from = seeking ? targetSlot : position;
+        // count from where its going if its still moving, so fast clicks add up
+        double from = (seeking ? targetDeg : servoDeg) / degPerSlot();
         // already right on a spot counts as being there
         double to = direction > 0 ? Math.floor(from + 0.1) + 1 : Math.ceil(from - 0.1) - 1;
         slot = (int) wrap(to);
-        moveTo(slot);
+        targetSlot = wrap(to);
+        targetDeg = to * degPerSlot();
+        startError = Math.abs(targetDeg - servoDeg);
+        seeking = true;
+        moveTimer.reset();
+        moveSec = 0;
+        seek();
     }
 
     // servo angle from the wire (0 to 360), NaN if there isnt one

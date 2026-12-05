@@ -77,7 +77,7 @@ public class TeleOp_Calibration extends OpMode {
     @Override
     public void init() {
         items.add(new Item("TRANSFER GAP (transferServo)", 0.5,
-                new String[]{"TRANSFER_POLLEN_POS"},
+                new String[]{"TRANSFER_OPEN_POS", "TRANSFER_CLOSED_POS"},
                 hardwareMap.tryGet(Servo.class, Constants.TRANSFER_SERVO_NAME)));
 
         // same pulse range as the turret subsystem or the numbers wont match

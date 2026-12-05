@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
-/** A motor carries a ball from the spindexer into the shooter. A servo holds the pollen gap. */
+/** A motor carries a ball from the spindexer into the shooter. A servo closes on the ball first, then opens again. */
 public class TransferSubsystem {
 
     public enum State { IDLE, INDEXING, GRIPPING, FEEDING, RELEASING }
@@ -20,6 +20,11 @@ public class TransferSubsystem {
 
     private DcMotorEx transferMotor;
     private Servo gapServo; // positional mode
+    private double openPos = Constants.TRANSFER_OPEN_POS;
+    private double closedPos = Constants.TRANSFER_CLOSED_POS;
+    private boolean closed = false;
+    private double lastPos = Double.NaN;
+    private final ElapsedTime gripTimer = new ElapsedTime();
 
     private State state = State.IDLE;
     private boolean ballFed = false;
@@ -35,12 +40,6 @@ public class TransferSubsystem {
             transferMotor.setDirection(Constants.TRANSFER_REVERSED
                     ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
         }
-
-        // POLLEN ONLY: if the grip is fixed for one ball size, drop the servo
-        // and have grip() and release() only run the motor
-
-        // hold the pollen gap
-        if (Constants.USE_TRANSFER_SERVO && gapServo != null) gapServo.setPosition(Constants.TRANSFER_POLLEN_POS);
 
         stop();
     }
@@ -120,12 +119,57 @@ public class TransferSubsystem {
         enter(State.IDLE);
     }
 
+    // teleop button: open or closed
+    public void setClosed(boolean close) {
+        if (close) grip();
+        else setServoOpen();
+    }
+
+    public boolean isClosed() {
+        return closed;
+    }
+
+    private void setServoOpen() {
+        closed = false;
+        setServo(openPos);
+    }
+
+    // teleop: hold the button = close, wait for the grip, then run the motor
+    public void shoot(double power) {
+        state = State.IDLE;
+        grip();
+        runMotor(gripped() ? power : 0);
+    }
+
+    // teleop: button let go = stop and open
+    public void openAndStop() {
+        state = State.IDLE;
+        release();
+    }
+
     private void grip() {
-        // the gap never changes
+        if (!closed) gripTimer.reset();
+        closed = true;
+        setServo(closedPos);
     }
 
     private void release() {
         runMotor(0.0);
+        closed = false;
+        setServo(openPos);
+    }
+
+    // true once its had time to squeeze, or right away if the servo isnt set up
+    private boolean gripped() {
+        boolean servoSetUp = gapServo != null && !Double.isNaN(openPos) && !Double.isNaN(closedPos);
+        return !servoSetUp || gripTimer.seconds() >= GRIP_SEC;
+    }
+
+    // only sends it when it changes
+    private void setServo(double pos) {
+        if (gapServo == null || Double.isNaN(pos) || pos == lastPos) return;
+        gapServo.setPosition(pos);
+        lastPos = pos;
     }
 
     private void runMotor(double power) {

@@ -69,11 +69,13 @@ public class Constants {
 
     //TRANSFER
 
-    // POLLEN ONLY: the transfer, mover and hood servos just hold 0.5
+    // transfer servo: open = spindexer can turn, closed = squeezes the pollen to send it up
+    // found with TeleOp_ServoTest on the robot (open 180 deg, closed 300 deg)
+    public static final double TRANSFER_OPEN_POS = 0.600;
+    public static final double TRANSFER_CLOSED_POS = 1.000;
+
+    // POLLEN ONLY: the mover and hood servos just hold 0.5 (USE_MOVER and USE_HOOD in SHOOTER)
     // put each gear on with its servo AT 0.5, then set that one true. true too early = it jumps
-    // (USE_MOVER and USE_HOOD are in SHOOTER)
-    public static final boolean USE_TRANSFER_SERVO = false;
-    public static final double TRANSFER_POLLEN_POS = 0.5;
 
     // color sensor, only shown on the driver station. closer than this = theres a ball
     public static final double BALL_CLOSE_CM = 5;
@@ -96,7 +98,7 @@ public class Constants {
     public static final boolean FRONT_RIGHT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : true;
     public static final boolean BACK_RIGHT_REVERSED = DRIVE_FRONT_FLIPPED ? !false : true;
     public static final boolean INTAKE_REVERSED = false;
-    public static final boolean TRANSFER_REVERSED = false;
+    public static final boolean TRANSFER_REVERSED = true; // was spinning downwards on the robot
 
     //TELEOP
 
@@ -243,7 +245,7 @@ public class Constants {
     public static final double MOVER_NECTAR_POS = 0.5; // same on purpose, pollen only
     // POLLEN ONLY: mover just stays at MOVER_POLLEN_POS, NECTAR_POS can go
 
-    // same as USE_TRANSFER_SERVO, only true once the gears are on with the servos AT 0.5
+    // only true once the gears are on with the servos AT 0.5
     public static final boolean USE_HOOD = false;
     public static final boolean USE_MOVER = false;
 
