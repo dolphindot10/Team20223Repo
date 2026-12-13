@@ -1,88 +1,134 @@
-package org.firstinspires.ftc.teamcode.testing;
-
-import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
-import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.IndexerSubsystem;
-import org.firstinspires.ftc.teamcode.utils.Constants;
-
-// WHAT THIS IS FOR
-// a test to find which rpm shoots the ball into the hive
-// you change the speed with the controller, shoot a ball, and see if it goes in
+// =====================================================================================
+// TELEOP_FLYWHEELTEST  (read this LAST. it works just like TeleOp_IndexerTest)
+// =====================================================================================
+//
+// WHAT DOES THIS ONE DO?
+//   helps you find which flywheel SPEED shoots the ball into the hive.
+//   1. press A to spin up the flywheel
+//   2. hold right trigger so the indexer pushes a ball in
+//   3. watch where the ball goes
+//   4. too short? dpad up for more speed. too far? dpad down for less
+//   5. write down the rpm that worked (and how far from the hive you were)
 //
 // BUTTONS (controller 1)
-// A = flywheel on/off
-// dpad up/down = target rpm +100/-100 (big steps)
-// dpad right/left = target rpm +25/-25 (small steps)
-// hold right trigger = indexer pushes a ball into the flywheel
+//   A                   = flywheel on / off
+//   dpad up / down      = target speed +100 / -100 rpm   (big steps)
+//   dpad right / left   = target speed +25 / -25 rpm     (small steps, for fine tuning)
+//   hold right trigger  = indexer pushes a ball into the flywheel
 //
-// "rpm" = rotations per minute = how many full spins the wheel does in 1 minute
+// WORDS
+//   rpm         = rotations per minute (how many full spins in 1 minute)
+//   Target RPM  = the speed we WANT
+//   Actual RPM  = the speed its REALLY going (measured by the motor's encoder)
+//   Difference  = Actual minus Target. close to 0 = good. ONLY shoot when its close to 0!
+//                 after a shot the wheel slows down for a moment. wait for it to come back
+//
+// HOW AN OPMODE RUNS (same as every opmode)
+//   INIT  -> init() runs ONE time
+//   START -> loop() runs OVER AND OVER (50+ times a second)
+//   STOP  -> stop() runs ONE time
+//
+// if something here doesnt make sense, its probably explained in more detail
+// in TeleOp_IndexerTest.java (same tricks)
+// =====================================================================================
 
-// @TeleOp puts this on the driver hub list. name = what you see, group = which folder
+
+// which folder this file lives in
+package org.firstinspires.ftc.teamcode.testing;
+
+// borrowed tools
+import com.qualcomm.hardware.lynx.LynxModule;           // the hubs (for the bulk read trick)
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;  // the basic opmode recipe
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;  // the @TeleOp tag
+
+// our own files
+import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;  // flywheel remote control
+import org.firstinspires.ftc.teamcode.subsystems.IndexerSubsystem;   // indexer remote control
+import org.firstinspires.ftc.teamcode.utils.Constants;               // our numbers
+
+
+// put it in the driver hub list, in the "Testing" group
 @TeleOp(name = "TeleOp_FlywheelTest", group = "Testing")
+
+// extends OpMode = we get gamepad1, telemetry and hardwareMap for free
 public class TeleOp_FlywheelTest extends OpMode {
 
-    // the 2 parts of the robot this test uses
-    // the subsystem files do the motor stuff, this file just tells them what to do
+    // ---------------------------------------------------------------------------------
+    // VARIABLES (boxes that remember stuff the whole time the opmode is running)
+    // ---------------------------------------------------------------------------------
+
+    // the two "remote controls". this test uses BOTH parts of the robot
     private final FlywheelSubsystem flywheel = new FlywheelSubsystem();
     private final IndexerSubsystem indexer = new IndexerSubsystem();
 
-    // the speed we WANT the wheel to spin. starts at the number in Constants (3000)
+    // the speed we WANT. starts at FLYWHEEL_START_RPM from Constants (3000)
     private double targetRpm = Constants.FLYWHEEL_START_RPM;
 
-    // true = flywheel spinning, false = stopped. A flips it
+    // is the flywheel turned on?  true = spinning,  false = off.  starts off (safe)
     private boolean on = false;
 
-    // what each button was doing LAST loop
-    // we need this so holding a button only counts as 1 press
-    // without it, holding dpad up for 1 second would add +100 like 50 times
+    // what each button was doing LAST loop. so one tap = one change, not 5
+    // (the full explanation is in TeleOp_IndexerTest.java)
     private boolean lastA, lastUp, lastDown, lastLeft, lastRight;
 
-    // the time of the last loop, so we can show how long each loop takes
+    // time of the last loop, for showing how long each loop takes
     private long lastLoopNs = 0;
 
-    // init() runs ONCE when you press INIT on the driver hub
+
+    // ---------------------------------------------------------------------------------
+    // init()  -  runs ONE time when you press INIT
+    // ---------------------------------------------------------------------------------
     @Override
     public void init() {
-        // bulk reads: the hub sends all its sensor numbers at once instead of one at a time
-        // makes every loop way faster
+
+        // bulk reads: each hub sends all its numbers at once = faster loops
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
-        // find the motors in the config and set them up
+        // tell both subsystems to find their motors and get ready
         flywheel.init(hardwareMap);
         indexer.init(hardwareMap);
     }
 
-    // loop() runs OVER AND OVER (about 50+ times a second) after you press START
+
+    // ---------------------------------------------------------------------------------
+    // loop()  -  runs OVER AND OVER after START (50+ times a second)
+    // every time: read buttons -> move motors -> update the screen
+    // ---------------------------------------------------------------------------------
     @Override
     public void loop() {
+
         //BUTTONS
-        // "gamepad1.a && !lastA" means: A is down NOW but was NOT down last loop
-        // so it only happens the moment you press, not the whole time you hold it
-        if (gamepad1.a && !lastA) on = !on; // ! flips it: true becomes false, false becomes true
-        if (gamepad1.dpad_up && !lastUp) targetRpm += 100;      // += 100 means add 100
-        if (gamepad1.dpad_down && !lastDown) targetRpm -= 100;  // -= 100 means take away 100
+        // each line: "is it pressed NOW (&& = and) was it NOT pressed last loop?"
+        // = you JUST pressed it. do the thing ONE time.
+
+        // A: flip on/off.  "on = !on" means "on becomes the opposite of what it was"
+        //   was false (off) -> becomes true (on)
+        //   was true (on)   -> becomes false (off)
+        if (gamepad1.a && !lastA) on = !on;
+
+        // dpad: change the target speed.  += adds,  -= takes away
+        if (gamepad1.dpad_up && !lastUp) targetRpm += 100;
+        if (gamepad1.dpad_down && !lastDown) targetRpm -= 100;
         if (gamepad1.dpad_right && !lastRight) targetRpm += 25;
         if (gamepad1.dpad_left && !lastLeft) targetRpm -= 25;
 
-        // remember what the buttons are doing now, for next loop
+        // save what every button is doing NOW, for next loop to compare
         lastA = gamepad1.a;
         lastUp = gamepad1.dpad_up;
         lastDown = gamepad1.dpad_down;
         lastLeft = gamepad1.dpad_left;
         lastRight = gamepad1.dpad_right;
 
-        // keep the target between 0 and the max (6000)
-        // Math.min picks the smaller number so it cant go over 6000
-        // Math.max picks the bigger number so it cant go under 0
+        // keep the target between 0 and FLYWHEEL_MAX_RPM (6000, the motor cant go faster)
+        //   Math.min(6000, targetRpm) = the smaller one. 6100 becomes 6000
+        //   Math.max(0, ...)          = the bigger one.  -100 becomes 0
         targetRpm = Math.max(0, Math.min(Constants.FLYWHEEL_MAX_RPM, targetRpm));
 
         //FLYWHEEL
-        // on = spin at the target speed, off = stop
+        // on  -> spin at the target speed (the subsystem does the rpm -> ticks math)
+        // off -> stop (it coasts down slowly, thats normal)
         if (on) {
             flywheel.setRpm(targetRpm);
         } else {
@@ -90,8 +136,8 @@ public class TeleOp_FlywheelTest extends OpMode {
         }
 
         //INDEXER
-        // the trigger goes from 0 (not pressed) to 1 (all the way)
-        // more than halfway pressed = feed a ball
+        // right trigger squeezed more than halfway -> push a ball in
+        // at INDEXER_START_POWER from Constants (0.5). change that number after the indexer test
         if (gamepad1.right_trigger > 0.5) {
             indexer.setPower(Constants.INDEXER_START_POWER);
         } else {
@@ -99,31 +145,45 @@ public class TeleOp_FlywheelTest extends OpMode {
         }
 
         //SCREEN
-        // how long since the last loop, in milliseconds (1000 ms = 1 second)
-        // nanoTime is in nanoseconds, dividing by 1e6 (1 million) turns it into ms
+        // loop time in milliseconds (explained in TeleOp_IndexerTest.java)
         long now = System.nanoTime();
         double loopMs = lastLoopNs == 0 ? 0 : (now - lastLoopNs) / 1e6;
         lastLoopNs = now;
 
-        // warn if a motor isnt in the config instead of crashing
+        // warnings if a motor isnt in the config (instead of crashing)
+        //   ! = NOT.  + glues words together
         if (!flywheel.isConnected()) telemetry.addLine("NO FLYWHEEL MOTOR: add " + Constants.FLYWHEEL_MOTOR_NAME + " to the config");
         if (!indexer.isConnected()) telemetry.addLine("NO INDEXER MOTOR: add " + Constants.INDEXER_MOTOR_NAME + " to the config");
 
         // what shows on the driver hub
-        // "%.0f" means show the number with 0 decimals, so 2999.7 shows as 3000
+        //   on ? "ON" : "off (press A)"  =  is it on? show "ON", otherwise show "off (press A)"
+        //   "%.0f" = show the number with no decimals (2999.7 shows as 3000)
         telemetry.addData("Flywheel", on ? "ON" : "off (press A)");
-        telemetry.addData("Target RPM", "%.0f", targetRpm);              // what we asked for
-        telemetry.addData("Actual RPM", "%.0f", flywheel.getRpm());       // what its really doing
-        telemetry.addData("Difference", "%.0f", flywheel.getRpm() - (on ? targetRpm : 0)); // close to 0 = good
+        telemetry.addData("Target RPM", "%.0f", targetRpm);          // what we WANT
+        telemetry.addData("Actual RPM", "%.0f", flywheel.getRpm());   // what its REALLY doing
+
+        // Difference = actual - target.
+        //   when its off, we compare to 0 instead of the target (thats the "on ? targetRpm : 0" part)
+        //   near 0 = ready to shoot.  big minus number = still too slow, wait
+        telemetry.addData("Difference", "%.0f", flywheel.getRpm() - (on ? targetRpm : 0));
+
+        // is the right trigger feeding a ball?
         telemetry.addData("Indexer", gamepad1.right_trigger > 0.5 ? "FEEDING" : "stopped");
         telemetry.addData("Loop ms", "%.1f", loopMs);
-        telemetry.update(); // nothing shows on the screen until this
-    }
 
-    // stop() runs ONCE when you press STOP. turn everything off
+        // send everything to the screen (nothing shows without this)
+        telemetry.update();
+    }
+    // end of loop(). goes right back to the top and does it again
+
+
+    // ---------------------------------------------------------------------------------
+    // stop()  -  runs ONE time when you press STOP. turn everything off
+    // ---------------------------------------------------------------------------------
     @Override
     public void stop() {
         flywheel.stop();
         indexer.stop();
     }
 }
+// end of the whole TeleOp_FlywheelTest

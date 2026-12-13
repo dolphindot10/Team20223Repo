@@ -18,18 +18,18 @@ public class IndexerSubsystem {
     // null = nothing found in the config with that name
     private DcMotorEx motor;
 
-    // the power we last asked for, so the opmode can show it
+    // the power we last asked for, so the opmode can show it "(Yeah I dont understand this one)"
     private double power = 0;
 
     // runs once at INIT. finds the motor and sets it up
     public void init(HardwareMap hwMap) {
         // tryGet gives null instead of crashing if the name isnt in the config
         motor = hwMap.tryGet(DcMotorEx.class, Constants.INDEXER_MOTOR_NAME);
-        if (motor == null) return; // no motor, nothing to set up
+        if (motor == null) return; // no motor, nothing to set up "(what does return mean?)"
 
         // which way counts as forward. flip INDEXER_REVERSED in Constants if balls go the wrong way
         motor.setDirection(Constants.INDEXER_REVERSED
-                ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
+                ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD); //"(What does the "?" mean and what does the ":" mean?)"
 
         // plain power, no speed control. the encoder still counts so we can show rpm
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
