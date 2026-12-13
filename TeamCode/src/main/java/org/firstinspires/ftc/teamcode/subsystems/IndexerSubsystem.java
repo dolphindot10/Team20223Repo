@@ -212,14 +212,14 @@ public class IndexerSubsystem {
     // HOW THE MATH WORKS
     //   the encoder counts little clicks called "ticks" as the motor turns.
     //   getVelocity() tells us how many ticks happen every SECOND.
-    //   INDEXER_TICKS_PER_REV = how many ticks make ONE full turn (537.7 for a 312 rpm gobilda)
+    //   INDEXER_TICKS_PER_REV = how many ticks make ONE full turn (28 for our bare 6000 rpm gobilda)
     //
     //   step 1:  ticks per second / ticks per turn  = turns per second
     //   step 2:  turns per second x 60              = turns per minute (rpm)
     //
-    //   example: getVelocity() says 2688 ticks per second
-    //            2688 / 537.7 = 5 turns per second
-    //            5 x 60       = 300 rpm
+    //   example: getVelocity() says 1400 ticks per second
+    //            1400 / 28 = 50 turns per second
+    //            50 x 60   = 3000 rpm
     //
     // if INDEXER_TICKS_PER_REV doesnt match the real motor, this number is wrong.
     // the motor still works fine, only the screen is wrong.

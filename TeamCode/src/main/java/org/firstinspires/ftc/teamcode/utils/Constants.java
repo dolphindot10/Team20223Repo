@@ -438,8 +438,8 @@ public class Constants {
     public static final String INDEXER_MOTOR_NAME = "indexer_motor";
     public static final boolean INDEXER_REVERSED = false;
 
-    // guess: 312 rpm gobilda = 537.7. change it to the real motor or the rpm on screen is wrong
-    public static final double INDEXER_TICKS_PER_REV = 537.7;
+    // bare gobilda (6000 rpm, no gearbox) = 28 ticks per turn (Vish 2026-12-12)
+    public static final double INDEXER_TICKS_PER_REV = 28;
 
     public static final double INDEXER_START_POWER = 0.5;
 }
