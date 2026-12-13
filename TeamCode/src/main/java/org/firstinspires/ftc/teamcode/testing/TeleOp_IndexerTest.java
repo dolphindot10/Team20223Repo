@@ -84,7 +84,34 @@ public class TeleOp_IndexerTest extends OpMode {
     // ---------------------------------------------------------------------------------
     // init()  -  runs ONE time when you press INIT
     // ---------------------------------------------------------------------------------
-    // @Override = "OpMode already has an init(), use MY version instead"
+    // WHAT IS @Override? (read this, its important)
+    //
+    // OpMode is like a FORM that FIRST made, with blank spaces to fill in:
+    //     init()  = ___________   what to do when INIT is pressed
+    //     loop()  = ___________   what to do over and over after START
+    //     stop()  = ___________   what to do when STOP is pressed
+    //
+    // FIRST's version is BLANK. it doesnt know what OUR robot has.
+    //   their init() doesnt know we have an indexer, so it cant set one up.
+    //   (their stop() is literally empty, it does nothing at all)
+    //
+    // "extends OpMode" (at the top of the class) = we got a copy of that form.
+    // writing our own init() below = filling in the blank with OUR stuff.
+    // that is called "overriding": our version replaces their blank one.
+    //
+    // WHO CALLS init()? not us! the driver hub does.
+    //   when you press INIT, the driver hub app goes "run init() on this opmode".
+    //   it only knows the name "init". thats why the name has to be EXACTLY init.
+    //
+    // so what does the @Override tag do? its a SPELLING CHECK.
+    //   it tells java: "im filling in one of OpMode's blanks, make sure that blank exists".
+    //   if you typo it, like  public void innit()  or  public void Init()  :
+    //     WITH @Override    -> red error right away: "theres no blank called innit"
+    //     WITHOUT @Override -> no error. java thinks you made a brand new method called innit.
+    //                          the driver hub still calls init(), finds FIRST's blank one,
+    //                          and your code NEVER RUNS. the motor never gets set up,
+    //                          and youd have no idea why. super hard bug to find.
+    //   so always put @Override above init(), loop() and stop().
     @Override
     public void init() {
 
