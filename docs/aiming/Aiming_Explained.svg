@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="600" viewBox="0 0 1500 600" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="ah" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M0,0 L18,9 L0,18 z" fill="context-stroke"/>
+    </marker>
+    <marker id="ahb" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#1565c0"/></marker>
+    <marker id="ahy" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#c9a400"/></marker>
+    <marker id="ahk" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#444"/></marker>
+  </defs>
+  <rect width="1500" height="600" fill="#ffffff"/>
+  <rect x="0" y="0" width="1500" height="8" fill="#FFD200"/>
+
+  <!-- panel dividers -->
+  <line x1="490" y1="30" x2="490" y2="510" stroke="#ddd" stroke-width="2"/>
+  <line x1="990" y1="30" x2="990" y2="510" stroke="#ddd" stroke-width="2"/>
+
+  <!-- ===== STEP 1 ===== -->
+  <text x="245" y="50" text-anchor="middle" font-size="24" font-weight="700">Step 1: where is the cell?</text>
+  <text x="245" y="80" text-anchor="middle" font-size="17" fill="#555">cell spot minus turret spot</text>
+  <!-- legs -->
+  <line x1="380" y1="430" x2="180" y2="430" stroke="#888" stroke-width="3" stroke-dasharray="8,6"/>
+  <line x1="180" y1="430" x2="180" y2="230" stroke="#888" stroke-width="3" stroke-dasharray="8,6"/>
+  <text x="255" y="465" text-anchor="middle" font-size="17">x: 60 − 100 = <tspan font-weight="700">40 left</tspan></text>
+  <text x="168" y="335" text-anchor="end" font-size="17">y: 56 − 16 =</text>
+  <text x="168" y="357" text-anchor="end" font-size="17" font-weight="700">40 up</text>
+  <!-- arrow -->
+  <line x1="380" y1="430" x2="196" y2="246" stroke="#1565c0" stroke-width="4" marker-end="url(#ahb)"/>
+  <!-- cell -->
+  <rect x="150" y="200" width="60" height="40" rx="6" fill="#e53935"/>
+  <text x="180" y="190" text-anchor="middle" font-size="17" font-weight="700">red cell (60, 56)</text>
+  <!-- robot -->
+  <rect x="352" y="402" width="56" height="56" rx="6" fill="#222"/>
+  <circle cx="380" cy="430" r="8" fill="#FFD200"/>
+  <text x="380" y="490" text-anchor="middle" font-size="17" font-weight="700">turret (100, 16)</text>
+
+  <!-- ===== STEP 2 ===== -->
+  <text x="740" y="50" text-anchor="middle" font-size="24" font-weight="700">Step 2: which direction is that?</text>
+  <text x="740" y="80" text-anchor="middle" font-size="17" fill="#555">atan2(40 up, 40 left) = 135°</text>
+  <!-- compass -->
+  <line x1="720" y1="370" x2="890" y2="370" stroke="#444" stroke-width="3" marker-end="url(#ahk)"/>
+  <text x="895" y="400" text-anchor="end" font-size="16">0° = toward blue wall</text>
+  <line x1="720" y1="370" x2="720" y2="200" stroke="#444" stroke-width="3" marker-end="url(#ahk)"/>
+  <text x="730" y="195" font-size="16">90° = toward far wall</text>
+  <line x1="720" y1="370" x2="562" y2="370" stroke="#bbb" stroke-width="2" stroke-dasharray="5,5"/>
+  <text x="560" y="395" font-size="16" fill="#777">180°</text>
+  <!-- cell direction -->
+  <line x1="720" y1="370" x2="600" y2="250" stroke="#1565c0" stroke-width="4" marker-end="url(#ahb)"/>
+  <text x="590" y="238" text-anchor="end" font-size="17" fill="#1565c0" font-weight="700">to the cell</text>
+  <path d="M790,370 A70,70 0 0 0 670.5,320.5" fill="none" stroke="#1565c0" stroke-width="3"/>
+  <text x="770" y="325" font-size="22" font-weight="700" fill="#1565c0">135°</text>
+  <circle cx="720" cy="370" r="8" fill="#FFD200" stroke="#222" stroke-width="2"/>
+  <text x="740" y="455" text-anchor="middle" font-size="16" fill="#555">angles are measured from the 0° line,</text>
+  <text x="740" y="477" text-anchor="middle" font-size="16" fill="#555">counting up going left (counterclockwise)</text>
+
+  <!-- ===== STEP 3 ===== -->
+  <text x="1245" y="50" text-anchor="middle" font-size="24" font-weight="700">Step 3: minus where robot faces</text>
+  <text x="1245" y="80" text-anchor="middle" font-size="17" fill="#555">Pinpoint says the robot faces 90°</text>
+  <!-- robot body -->
+  <rect x="1165" y="335" width="70" height="70" rx="6" fill="#222"/>
+  <rect x="1165" y="335" width="70" height="10" fill="#FFD200"/>
+  <text x="1200" y="430" text-anchor="middle" font-size="14" fill="#777">yellow edge = front</text>
+  <!-- facing arrow -->
+  <line x1="1200" y1="370" x2="1200" y2="190" stroke="#c9a400" stroke-width="5" marker-end="url(#ahy)"/>
+  <text x="1212" y="185" font-size="17" font-weight="700" fill="#9a7d00">robot faces 90°</text>
+  <!-- cell arrow -->
+  <line x1="1200" y1="370" x2="1080" y2="250" stroke="#1565c0" stroke-width="4" marker-end="url(#ahb)"/>
+  <text x="1070" y="238" text-anchor="end" font-size="17" fill="#1565c0" font-weight="700">cell at 135°</text>
+  <!-- difference arc -->
+  <path d="M1200,270 A100,100 0 0 0 1129.3,299.3" fill="none" stroke="#e53935" stroke-width="4"/>
+  <text x="1162" y="250" text-anchor="end" font-size="22" font-weight="700" fill="#e53935">45°</text>
+  <circle cx="1200" cy="370" r="8" fill="#FFD200"/>
+  <text x="1245" y="470" text-anchor="middle" font-size="20" font-weight="700">turret = 135° − 90° = <tspan fill="#e53935">45° left</tspan></text>
+
+  <!-- bottom -->
+  <rect x="0" y="525" width="1500" height="75" fill="#111"/>
+  <text x="750" y="560" text-anchor="middle" font-size="20" fill="#FFD200" font-weight="700">Every loop, 50+ times a second:</text>
+  <text x="750" y="588" text-anchor="middle" font-size="18" fill="#fff">Pinpoint gives new x, y and facing  →  redo steps 1, 2, 3  →  send the turret servo the new angle</text>
+</svg>
