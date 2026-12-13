@@ -411,4 +411,35 @@ public class Constants {
 
     // intake power while sweeping the garden
     public static final double TC3_INTAKE_POWER = 1.0;
+
+    //NEW ROBOT SHOOTER (one flywheel, gobilda 6000 rpm bare, belt)
+
+    public static final String FLYWHEEL_MOTOR_NAME = "flywheel_motor";
+    public static final boolean FLYWHEEL_REVERSED = false;
+
+    // 6000 rpm bare gobilda = 28 ticks per motor turn
+    public static final double FLYWHEEL_TICKS_PER_REV = 28;
+
+    // wheel turns per motor turn. same size pulleys = 1.0, check the belt pulleys when its built
+    public static final double FLYWHEEL_RATIO = 1.0;
+
+    // velocity PIDF. F = 32767 / max ticks per sec (about 2800 for this motor)
+    public static final double FLYWHEEL_P = 1.2;
+    public static final double FLYWHEEL_I = 0;
+    public static final double FLYWHEEL_D = 0;
+    public static final double FLYWHEEL_F = 11.7;
+
+    // test opmode starts here and cant go past the max
+    public static final double FLYWHEEL_START_RPM = 3000;
+    public static final double FLYWHEEL_MAX_RPM = 6000;
+
+    //NEW ROBOT INDEXER (one motor, belt to both wheels)
+
+    public static final String INDEXER_MOTOR_NAME = "indexer_motor";
+    public static final boolean INDEXER_REVERSED = false;
+
+    // guess: 312 rpm gobilda = 537.7. change it to the real motor or the rpm on screen is wrong
+    public static final double INDEXER_TICKS_PER_REV = 537.7;
+
+    public static final double INDEXER_START_POWER = 0.5;
 }
