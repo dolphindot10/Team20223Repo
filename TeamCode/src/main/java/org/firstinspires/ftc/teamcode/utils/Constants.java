@@ -70,8 +70,8 @@ public class Constants {
     // teleop and auto both use these. check with TeleOp_DrivetrainTest
     // second value is for DRIVE_FRONT_FLIPPED, dont change it by itself
     public static final boolean FRONT_LEFT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : false;
-    public static final boolean BACK_LEFT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : true;
-    public static final boolean FRONT_RIGHT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : true;
+    public static final boolean BACK_LEFT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : false;
+    public static final boolean FRONT_RIGHT_REVERSED = DRIVE_FRONT_FLIPPED ? !false : true;
     public static final boolean BACK_RIGHT_REVERSED = DRIVE_FRONT_FLIPPED ? !false : true;
     public static final boolean INTAKE_REVERSED = false;
     public static final boolean TRANSFER_REVERSED = true; // was spinning downwards on the robot
