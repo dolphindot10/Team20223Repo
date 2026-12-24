@@ -446,4 +446,10 @@ public class Constants {
 
     public static final String GATE_1_SERVO_NAME = "gate_1_servo";
     public static final String GATE_2_SERVO_NAME = "gate_2_servo";
+
+    // PUT THE GATE NUMBERS HERE. replace Double.NaN with the number from GateServoTest, like 0.512
+    public static final double GATE_1_CLOSED = Double.NaN;
+    public static final double GATE_1_OPEN = Double.NaN;
+    public static final double GATE_2_CLOSED = Double.NaN;
+    public static final double GATE_2_OPEN = Double.NaN;
 }

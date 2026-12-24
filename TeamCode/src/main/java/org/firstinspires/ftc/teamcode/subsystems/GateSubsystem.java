@@ -22,7 +22,7 @@ public class GateSubsystem {
     }
 
     public void setPosition(double p) {
-        if (servo == null) return;
+        if (servo == null || Double.isNaN(p)) return;
         position = Math.max(0, Math.min(1, p));
         servo.setPosition(position);
         on = true;
