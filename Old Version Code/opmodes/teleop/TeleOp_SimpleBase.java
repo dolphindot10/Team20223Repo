@@ -33,7 +33,7 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 // dpad left/right = turret 8 deg per press, hold to keep going. off until the first press
 // right stick left/right = turn the spindexer slowly by hand
 // hold cross = transfer backwards
-public abstract class TeleOp_SimpleBase extends OpMode {
+public abstract class  TeleOp_SimpleBase extends OpMode {
 
     protected final MecanumDriveSubsystem drivetrain = new MecanumDriveSubsystem();
     private final IntakeSubsystem intake = new IntakeSubsystem();
