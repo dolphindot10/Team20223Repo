@@ -443,4 +443,7 @@ public class Constants {
 
     public static final double INDEXER_START_POWER = 0.5;
     public static final double INTAKE_START_POWER = 0.5;
+
+    public static final String GATE_1_SERVO_NAME = "gate_1_servo";
+    public static final String GATE_2_SERVO_NAME = "gate_2_servo";
 }
