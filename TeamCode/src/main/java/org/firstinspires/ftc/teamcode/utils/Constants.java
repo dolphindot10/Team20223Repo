@@ -436,10 +436,11 @@ public class Constants {
     //NEW ROBOT INDEXER (one motor, belt to both wheels)
 
     public static final String INDEXER_MOTOR_NAME = "indexer_motor";
-    public static final boolean INDEXER_REVERSED = false;
+    public static final boolean INDEXER_REVERSED = true;
 
     // bare gobilda (6000 rpm, no gearbox) = 28 ticks per turn (Vish 2026-12-12)
     public static final double INDEXER_TICKS_PER_REV = 28;
 
     public static final double INDEXER_START_POWER = 0.5;
+    public static final double INTAKE_START_POWER = 0.5;
 }
