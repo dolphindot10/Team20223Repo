@@ -452,4 +452,15 @@ public class Constants {
     public static final double GATE_1_OPEN = Double.NaN;
     public static final double GATE_2_CLOSED = Double.NaN;
     public static final double GATE_2_OPEN = Double.NaN;
+
+    //NEW ROBOT BALL COUNTER (rev 2m distance sensor by the intake)
+
+    public static final String BALL_DISTANCE_NAME = "ball_distance";
+    public static final int MAX_BALLS = 4;
+    public static final int FULL_RUMBLE_MS = 1500;
+
+    // PUT THE NUMBER HERE. closer than this = theres a ball. find it with BallCounterTest
+    public static final double BALL_NEAR_CM = 8;
+    // has to get this much farther before the ball counts as gone
+    public static final double BALL_GONE_EXTRA_CM = 2;
 }
