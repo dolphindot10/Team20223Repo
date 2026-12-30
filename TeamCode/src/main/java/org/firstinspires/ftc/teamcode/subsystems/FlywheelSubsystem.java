@@ -1,29 +1,32 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
-
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
 public class FlywheelSubsystem {
+    private final String name;
+    private final boolean reversed;
+
     private DcMotorEx motor;
 
     private double targetRpm = 0;
 
+    public FlywheelSubsystem(String name, boolean reversed) {
+        this.name = name;
+        this.reversed = reversed;
+    }
+
     public void init(HardwareMap hwMap) {
-        motor = hwMap.tryGet(DcMotorEx.class, Constants.FLYWHEEL_MOTOR_NAME);
+        motor = hwMap.tryGet(DcMotorEx.class, name);
 
         if (motor == null) return;
 
-        motor.setDirection(Constants.FLYWHEEL_REVERSED
-                ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
+        motor.setDirection(reversed ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
 
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -67,5 +70,9 @@ public class FlywheelSubsystem {
 
     public boolean isConnected() {
         return motor != null;
+    }
+
+    public String getName() {
+        return name;
     }
 }

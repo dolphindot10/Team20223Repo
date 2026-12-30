@@ -3,6 +3,163 @@ package org.firstinspires.ftc.teamcode.utils;
 // numbers we might need to change go here
 public class Constants {
 
+    //======== NEW ROBOT. everything to change at a competition is in here ========
+
+    //SERVO NUMBERS (find them with GateServoTest, NaN = that servo wont move)
+
+    // gate 1 = pollen, gate 2 = nectar
+    public static final double GATE_1_CLOSED = Double.NaN;
+    public static final double GATE_1_OPEN = Double.NaN;
+    public static final double GATE_2_CLOSED = Double.NaN;
+    public static final double GATE_2_OPEN = Double.NaN;
+
+    // number when the turret points straight ahead, and when it points 90 degrees LEFT
+    public static final double POLLEN_TURRET_STRAIGHT = Double.NaN;
+    public static final double POLLEN_TURRET_LEFT_90 = Double.NaN;
+    public static final double NECTAR_TURRET_STRAIGHT = Double.NaN;
+    public static final double NECTAR_TURRET_LEFT_90 = Double.NaN;
+
+    //SHOOTING
+
+    // rpm = RPM_PER_INCH * distance + RPM_BASE
+    // shots short = raise the base. shots long = lower it. 50 at a time
+    public static final double POLLEN_RPM_PER_INCH = 10.22;
+    public static final double POLLEN_RPM_BASE = 2673;
+    // nectar is a guess, only had data from one distance
+    public static final double NECTAR_RPM_PER_INCH = 10.22;
+    public static final double NECTAR_RPM_BASE = 2145;
+
+    // wont shoot closer or farther than this (inches). only tested 39 to 59
+    public static final double SHOOT_MIN_IN = 32;
+    public static final double SHOOT_MAX_IN = 65;
+
+    // flywheel counts as ready this close to the target rpm, this many loops in a row
+    public static final double FLYWHEEL_READY_RPM = 100;
+    public static final int FLYWHEEL_READY_LOOPS = 3;
+    // if its close but never quite ready, shoot anyway after this long
+    public static final double SPEED_WAIT_SEC = 2.0;
+    // close = at least this much of the target rpm
+    public static final double SPEED_CLOSE = 0.85;
+    // between balls the indexer waits for the flywheel, but not longer than this
+    public static final double FEED_PAUSE_SEC = 0.5;
+    // time for the gate to swing open before the indexer pushes
+    public static final double GATE_OPEN_SEC = 0.25;
+    // after this many seconds of shooting the ball count goes back to 0
+    public static final double FIRE_CLEAR_SEC = 2.0;
+
+    // player 2 dpad steps
+    public static final double RPM_TRIM_STEP = 50;
+    public static final double TURRET_NUDGE_DEG = 2;
+
+    // no pinpoint = turrets straight, rpm for this distance, driver aims the robot
+    public static final double NO_PINPOINT_DISTANCE_IN = 45;
+
+    //POWERS (0 to 1)
+
+    public static final double INTAKE_POWER = 0.8;
+    // indexer while the intake runs, so balls move up to the gates. 0 = off
+    public static final double INDEXER_INTAKE_POWER = 0.3;
+    public static final double INDEXER_FIRE_POWER = 0.6;
+
+    //BALL COUNTER (rev 2m distance sensor by the intake)
+
+    // closer than this = theres a ball. find it with BallCounterTest
+    public static final double BALL_NEAR_CM = 8;
+    // has to get this much farther before the ball counts as gone
+    public static final double BALL_GONE_EXTRA_CM = 2;
+    public static final int MAX_BALLS = 4;
+    public static final int FULL_RUMBLE_MS = 1500;
+
+    //TURRETS
+
+    // how far each one can turn left or right. smaller if the wires pull
+    public static final double TURRET_LIMIT_DEG = 135;
+    // about how fast it turns, so the code knows how long to wait. a guess, lower = waits longer
+    public static final double TURRET_DEG_PER_SEC = 200;
+
+    // middle of each turret compared to the middle of the robot (inches). measure these
+    // forward = toward the intake
+    public static final double POLLEN_TURRET_FORWARD_IN = 0;
+    public static final double POLLEN_TURRET_LEFT_IN = 0;
+    public static final double NECTAR_TURRET_FORWARD_IN = 0;
+    public static final double NECTAR_TURRET_LEFT_IN = 0;
+
+    //FIELD (inches, 0,0 = audience corner on the red side)
+
+    public static final double FIELD_SIZE_IN = 141.5;
+    public static final double ROBOT_LENGTH_IN = 18;
+    public static final double ROBOT_WIDTH_IN = 18;
+
+    // spot on the floor under each hive opening, from the shooting data
+    public static final double[] RED_AUDIENCE_HIVE = {57, 50};
+    public static final double[] RED_FAR_HIVE = {57.2, 91.1};
+    public static final double[] BLUE_AUDIENCE_HIVE = {84.3, 50.4};
+    public static final double[] BLUE_FAR_HIVE = {85, 92};
+
+    //AUTOS
+
+    // {start}, {drive here first}, {park}. same points as the pedro visualizer
+    public static final double[][] RED_AUDIENCE_PATH = {{63, 9}, {22, 24}, {14, 108}};
+    public static final double[][] RED_FAR_PATH = {{63, 132.5}, {63, 120}, {14, 108}};
+    public static final double[][] BLUE_AUDIENCE_PATH = {{78.5, 9}, {78.5, 21.5}, {127.5, 33.5}};
+    public static final double[][] BLUE_FAR_PATH = {{78.5, 132.5}, {119.5, 117.5}, {127.5, 33.5}};
+
+    // seconds of feeding balls, and when to give up if its never ready
+    public static final double AUTO_FIRE_SEC = 4.0;
+    public static final double AUTO_SHOOT_MAX_SEC = 9.0;
+    // goes to park at this time no matter what
+    public static final double AUTO_PARK_BY_SEC = 21;
+    // red far and blue audience: seconds to wait for the partner to tip the hive
+    public static final int AUTO_TIP_WAIT_SEC = 8;
+
+    // driving. max = top speed, min = slowest that still moves the robot
+    public static final double AUTO_DRIVE_KP = 0.04;
+    public static final double AUTO_DRIVE_MIN = 0.15;
+    public static final double AUTO_DRIVE_MAX = 0.5;
+    public static final double AUTO_TURN_KP = 0.015;
+    public static final double AUTO_TURN_MAX = 0.3;
+    public static final double AUTO_ARRIVE_IN = 1.5;
+    public static final double AUTO_LEG_TIMEOUT_SEC = 6;
+    // stops if it gets this much farther from the point, something is backwards
+    public static final double AUTO_WRONG_WAY_IN = 10;
+    // no pinpoint = just drive forward this long to get off the wall
+    public static final double AUTO_BLIND_POWER = 0.3;
+    public static final double AUTO_BLIND_SEC = 0.4;
+
+    //FLYWHEELS
+
+    // true if it spins backwards. not checked yet
+    public static final boolean POLLEN_FLYWHEEL_REVERSED = false;
+    public static final boolean NECTAR_FLYWHEEL_REVERSED = false;
+
+    // 6000 rpm bare gobilda = 28 ticks per motor turn
+    public static final double FLYWHEEL_TICKS_PER_REV = 28;
+    // wheel turns per motor turn. 1.0 = same speed
+    public static final double FLYWHEEL_RATIO = 1.0;
+
+    // speed control. always reads low = raise F a little. slow to recover = raise P a little
+    public static final double FLYWHEEL_P = 1.2;
+    public static final double FLYWHEEL_I = 0;
+    public static final double FLYWHEEL_D = 0;
+    public static final double FLYWHEEL_F = 11.7;
+
+    // FlywheelTest starts here and cant go past the max
+    public static final double FLYWHEEL_START_RPM = 3000;
+    public static final double FLYWHEEL_MAX_RPM = 6000;
+
+    //NEW ROBOT CONFIG NAMES (match the driver hub exactly, drive and intake names are below)
+
+    public static final String POLLEN_FLYWHEEL_NAME = "pollen_flywheel";
+    public static final String NECTAR_FLYWHEEL_NAME = "nectar_flywheel";
+    public static final String POLLEN_TURRET_NAME = "pollen_turret_servo";
+    public static final String NECTAR_TURRET_NAME = "nectar_turret_servo";
+    public static final String GATE_1_SERVO_NAME = "gate_1_servo";
+    public static final String GATE_2_SERVO_NAME = "gate_2_servo";
+    public static final String BALL_DISTANCE_NAME = "ball_distance";
+
+    //======== OLDER STUFF. drive names, drive directions and the sticks are still used,
+    //======== the rest is from the old robot ========
+
     //WHICH END IS FRONT (limelight end, the shooter faces it)
 
     // true if pushing the stick forward moves the other end first
@@ -63,7 +220,6 @@ public class Constants {
 
     // full power. teleop, autos and the shooter tests all use this
     public static final double TRANSFER_POWER = 1.0;
-
 
     //MOTOR DIRECTIONS (flip one if it spins the wrong way)
 
@@ -412,27 +568,6 @@ public class Constants {
     // intake power while sweeping the garden
     public static final double TC3_INTAKE_POWER = 1.0;
 
-    //NEW ROBOT SHOOTER (one flywheel, gobilda 6000 rpm bare, belt)
-
-    public static final String FLYWHEEL_MOTOR_NAME = "flywheel_motor";
-    public static final boolean FLYWHEEL_REVERSED = false;
-
-    // 6000 rpm bare gobilda = 28 ticks per motor turn
-    public static final double FLYWHEEL_TICKS_PER_REV = 28;
-
-    // wheel turns per motor turn. same size pulleys = 1.0, check the belt pulleys when its built
-    public static final double FLYWHEEL_RATIO = 1.0;
-
-    // velocity PIDF. F = 32767 / max ticks per sec (about 2800 for this motor)
-    public static final double FLYWHEEL_P = 1.2;
-    public static final double FLYWHEEL_I = 0;
-    public static final double FLYWHEEL_D = 0;
-    public static final double FLYWHEEL_F = 11.7;
-
-    // test opmode starts here and cant go past the max
-    public static final double FLYWHEEL_START_RPM = 3000;
-    public static final double FLYWHEEL_MAX_RPM = 6000;
-
     //NEW ROBOT INDEXER (one motor, belt to both wheels)
 
     public static final String INDEXER_MOTOR_NAME = "indexer_motor";
@@ -444,23 +579,4 @@ public class Constants {
     public static final double INDEXER_START_POWER = 0.5;
     public static final double INTAKE_START_POWER = 0.5;
 
-    public static final String GATE_1_SERVO_NAME = "gate_1_servo";
-    public static final String GATE_2_SERVO_NAME = "gate_2_servo";
-
-    // PUT THE GATE NUMBERS HERE. replace Double.NaN with the number from GateServoTest, like 0.512
-    public static final double GATE_1_CLOSED = Double.NaN;
-    public static final double GATE_1_OPEN = Double.NaN;
-    public static final double GATE_2_CLOSED = Double.NaN;
-    public static final double GATE_2_OPEN = Double.NaN;
-
-    //NEW ROBOT BALL COUNTER (rev 2m distance sensor by the intake)
-
-    public static final String BALL_DISTANCE_NAME = "ball_distance";
-    public static final int MAX_BALLS = 4;
-    public static final int FULL_RUMBLE_MS = 1500;
-
-    // PUT THE NUMBER HERE. closer than this = theres a ball. find it with BallCounterTest
-    public static final double BALL_NEAR_CM = 8;
-    // has to get this much farther before the ball counts as gone
-    public static final double BALL_GONE_EXTRA_CM = 2;
 }

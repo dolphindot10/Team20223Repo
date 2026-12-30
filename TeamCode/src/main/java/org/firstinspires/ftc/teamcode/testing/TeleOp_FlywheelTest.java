@@ -12,7 +12,9 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 
 @TeleOp(name = "FlywheelTest", group = "Testing")
 public class TeleOp_FlywheelTest extends OpMode {
-    private final FlywheelSubsystem flywheel = new FlywheelSubsystem();
+    private final FlywheelSubsystem pollen = new FlywheelSubsystem(Constants.POLLEN_FLYWHEEL_NAME, Constants.POLLEN_FLYWHEEL_REVERSED);
+    private final FlywheelSubsystem nectar = new FlywheelSubsystem(Constants.NECTAR_FLYWHEEL_NAME, Constants.NECTAR_FLYWHEEL_REVERSED);
+    private FlywheelSubsystem flywheel = pollen;
 
     private double targetRpm = Constants.FLYWHEEL_START_RPM;
 
@@ -22,18 +24,29 @@ public class TeleOp_FlywheelTest extends OpMode {
 
     private long lastLoopNs = 0;
 
+    private long startNs = 0;
+    private double secondsToSpeed = 0;
+
     @Override
     public void init() {
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
-        flywheel.init(hardwareMap);
+        pollen.init(hardwareMap);
+        nectar.init(hardwareMap);
     }
 
     @Override
     public void loop() {
-        if (gamepad1.a && !lastA) on = !on;
+        if (gamepad1.left_bumper && flywheel != pollen) pick(pollen);
+        if (gamepad1.right_bumper && flywheel != nectar) pick(nectar);
+
+        if (gamepad1.a && !lastA) {
+            on = !on;
+            startNs = System.nanoTime();
+            secondsToSpeed = 0;
+        }
 
         if (gamepad1.dpad_up && !lastUp) targetRpm += 100;
         if (gamepad1.dpad_down && !lastDown) targetRpm -= 100;
@@ -55,10 +68,15 @@ public class TeleOp_FlywheelTest extends OpMode {
         }
 
         long now = System.nanoTime();
+        if (on && secondsToSpeed == 0 && flywheel.getRpm() >= targetRpm - Constants.FLYWHEEL_READY_RPM) {
+            secondsToSpeed = (now - startNs) / 1e9;
+        }
         double loopMs = lastLoopNs == 0 ? 0 : (now - lastLoopNs) / 1e6;
         lastLoopNs = now;
 
-        if (!flywheel.isConnected()) telemetry.addLine("NO FLYWHEEL MOTOR: add " + Constants.FLYWHEEL_MOTOR_NAME + " to the config");
+        if (!flywheel.isConnected()) telemetry.addLine("NO FLYWHEEL MOTOR: add " + flywheel.getName() + " to the config");
+
+        telemetry.addData("Picked (LB pollen, RB nectar)", flywheel.getName());
 
         telemetry.addData("Flywheel", on ? "ON" : "off (press A)");
 
@@ -68,13 +86,22 @@ public class TeleOp_FlywheelTest extends OpMode {
 
         telemetry.addData("Difference", "%.0f", flywheel.getRpm() - (on ? targetRpm : 0));
 
+        telemetry.addData("Seconds to get to speed", "%.1f", secondsToSpeed);
+
         telemetry.addData("Loop ms", "%.1f", loopMs);
 
         telemetry.update();
     }
 
+    private void pick(FlywheelSubsystem next) {
+        flywheel.stop();
+        on = false;
+        flywheel = next;
+    }
+
     @Override
     public void stop() {
-        flywheel.stop();
+        pollen.stop();
+        nectar.stop();
     }
 }
