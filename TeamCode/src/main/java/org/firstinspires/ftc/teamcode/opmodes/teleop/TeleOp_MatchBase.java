@@ -24,6 +24,8 @@ public abstract class TeleOp_MatchBase extends OpMode {
     private boolean knowsWhereItIs = false;
     private boolean lastIn, lastFull, lastClear, lastReset;
     private boolean lastFlywheel, lastSwap, lastUp, lastDown, lastLeft, lastRight, lastMovingHive;
+    private boolean lastRobotStep;
+    private long nextRobotStepNs = 0;
     private long lastLoopNs = 0;
 
     protected TeleOp_MatchBase(boolean isRed) {
@@ -78,6 +80,7 @@ public abstract class TeleOp_MatchBase extends OpMode {
             pose = localization.pose();
             if (Double.isNaN(pose.x()) || Double.isNaN(pose.y()) || Double.isNaN(pose.heading())) pose = null;
         }
+        if (pose != null) pose = moveRobotSpot(pose);
         if (pose != null) RobotMemory.lastPose = pose;
 
         double forward = deadband(-gamepad1.left_stick_y);
@@ -91,6 +94,28 @@ public abstract class TeleOp_MatchBase extends OpMode {
         RobotMemory.lastBalls = balls.getCount();
 
         showTelemetry(pose, still);
+    }
+
+    private Pose moveRobotSpot(Pose pose) {
+        double x = 0, y = 0;
+        if (gamepad1.left_bumper) {
+            if (gamepad1.dpad_right) x += Constants.ROBOT_STEP_IN;
+            if (gamepad1.dpad_left) x -= Constants.ROBOT_STEP_IN;
+            if (gamepad1.dpad_up) y += Constants.ROBOT_STEP_IN;
+            if (gamepad1.dpad_down) y -= Constants.ROBOT_STEP_IN;
+        }
+        boolean step = x != 0 || y != 0;
+        boolean first = step && !lastRobotStep;
+        lastRobotStep = step;
+
+        long now = System.nanoTime();
+        if (!step || (!first && now - nextRobotStepNs < 0)) return pose;
+        double wait = first ? Constants.ROBOT_STEP_WAIT_SEC : Constants.ROBOT_STEP_REPEAT_SEC;
+        nextRobotStepNs = now + (long) (wait * 1e9);
+
+        Pose moved = new Pose(pose.x() + x, pose.y() + y, pose.heading());
+        localization.setPose(moved);
+        return moved;
     }
 
     private double runIntake() {
@@ -170,6 +195,15 @@ public abstract class TeleOp_MatchBase extends OpMode {
         double loopMs = lastLoopNs == 0 ? 0 : (now - lastLoopNs) / 1e6;
         lastLoopNs = now;
 
+        if (!localization.isConnected()) {
+            telemetry.addLine("NO PINPOINT: turrets go straight, aim with the robot");
+        } else if (pose == null) {
+            telemetry.addLine("NO POSITION: press create in your reset corner");
+        } else {
+            telemetry.addData(gamepad1.left_bumper ? "SETTING ROBOT" : "Robot", "x %.1f  y %.1f  heading %.0f",
+                    pose.x(), pose.y(), Math.toDegrees(pose.heading()));
+        }
+
         telemetry.addData(isRed ? "RED balls" : "BLUE balls", "%d / %d%s", balls.getCount(), Constants.MAX_BALLS,
                 balls.isFull() ? "  FULL" : "");
         telemetry.addData("Pollen", launcher.pollenStatus());
@@ -179,14 +213,6 @@ public abstract class TeleOp_MatchBase extends OpMode {
         telemetry.addData("Trim", launcher.trimStatus());
 
         if (gamepad2.right_trigger > 0.5 && !still) telemetry.addLine("STOP DRIVING TO SHOOT (or hold L1)");
-
-        if (!localization.isConnected()) {
-            telemetry.addLine("NO PINPOINT: turrets go straight, aim with the robot");
-        } else if (pose == null) {
-            telemetry.addLine("NO POSITION: press create in your reset corner");
-        } else {
-            telemetry.addData("Robot", "x %.1f  y %.1f  heading %.0f", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
-        }
 
         if (!drive.isConnected()) telemetry.addLine("MISSING A DRIVE MOTOR");
         if (!intake.isConnected()) telemetry.addLine("NO MOTOR " + Constants.INTAKE_MOTOR_NAME);

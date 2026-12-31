@@ -57,6 +57,10 @@ public class Constants {
     public static final double TURRET_NUDGE_DEG = 2;
     // hold create + dpad moves the hive spot this many inches
     public static final double HIVE_STEP_IN = 0.5;
+    // player 1 hold L1 + dpad moves the robot's x y this many inches, keep holding the dpad to go faster
+    public static final double ROBOT_STEP_IN = 1;
+    public static final double ROBOT_STEP_WAIT_SEC = 0.4;
+    public static final double ROBOT_STEP_REPEAT_SEC = 0.1;
 
     // no pinpoint = turrets straight, rpm for this distance, driver aims the robot
     public static final double NO_PINPOINT_DISTANCE_IN = 50;
