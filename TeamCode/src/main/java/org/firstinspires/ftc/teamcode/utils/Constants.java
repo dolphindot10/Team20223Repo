@@ -57,6 +57,8 @@ public class Constants {
     //POWERS (0 to 1)
 
     public static final double INTAKE_POWER = 0.8;
+    // IntakeTransfer rolls forward this fast while it intakes. 0 = off
+    public static final double INTAKE_DRIVE_POWER = 0.2;
     // indexer while the intake runs, so balls move up to the gates. 0 = off
     public static final double INDEXER_INTAKE_POWER = 0.3;
     public static final double INDEXER_FIRE_POWER = 0.6;

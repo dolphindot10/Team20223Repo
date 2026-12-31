@@ -18,6 +18,8 @@ public class IndexerSubsystem {
     public void init(HardwareMap hwMap) {
         motor = hwMap.tryGet(DcMotorEx.class, Constants.INDEXER_MOTOR_NAME);
 
+        if (motor == null) motor = hwMap.tryGet(DcMotorEx.class, Constants.TRANSFER_MOTOR_NAME);
+
         if (motor == null) return;
 
         motor.setDirection(Constants.INDEXER_REVERSED
