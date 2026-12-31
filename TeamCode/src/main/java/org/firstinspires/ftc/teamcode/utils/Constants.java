@@ -97,16 +97,12 @@ public class Constants {
     public static final double ROBOT_LENGTH_IN = 18;
     public static final double ROBOT_WIDTH_IN = 18;
 
-    // how far each hive opening is from the middle of the field, from the manual
-    public static final double HIVE_SIDE_IN = 12.75;
-    public static final double HIVE_DEEP_IN = 14.6;
-
-    // spot on the floor under the middle of each hive opening
-    private static final double MIDDLE = FIELD_SIZE_IN / 2;
-    public static final double[] RED_AUDIENCE_HIVE = {MIDDLE - HIVE_SIDE_IN, MIDDLE - HIVE_DEEP_IN};
-    public static final double[] RED_FAR_HIVE = {MIDDLE - HIVE_SIDE_IN, MIDDLE + HIVE_DEEP_IN};
-    public static final double[] BLUE_AUDIENCE_HIVE = {MIDDLE + HIVE_SIDE_IN, MIDDLE - HIVE_DEEP_IN};
-    public static final double[] BLUE_FAR_HIVE = {MIDDLE + HIVE_SIDE_IN, MIDDLE + HIVE_DEEP_IN};
+    // HIVE COORDS, change these. {x, y} on the floor under the middle of each opening
+    // turrets aim here and the rpm distance is measured to here
+    public static final double[] RED_AUDIENCE_HIVE = {58, 56.15};
+    public static final double[] RED_FAR_HIVE = {58, 85.35};
+    public static final double[] BLUE_AUDIENCE_HIVE = {83.5, 56.15};
+    public static final double[] BLUE_FAR_HIVE = {83.5, 85.35};
 
     //AUTOS
 
