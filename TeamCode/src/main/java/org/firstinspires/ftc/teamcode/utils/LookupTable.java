@@ -33,6 +33,10 @@ public class LookupTable {
         return distance >= distances[0] && distance <= distances[distances.length - 1];
     }
 
+    public boolean tooClose(double distance) {
+        return distance < distances[0];
+    }
+
     // gets the value for this distance
     public double get(double distance) {
         // closer than the first row, use the first row

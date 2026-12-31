@@ -21,20 +21,25 @@ public class Constants {
 
     //SHOOTING
 
-    // rpm = RPM_PER_INCH * distance + RPM_BASE
-    // shots short = raise the base. shots long = lower it. 50 at a time
-    public static final double POLLEN_RPM_PER_INCH = 10.22;
-    public static final double POLLEN_RPM_BASE = 2673;
-    // nectar is a guess, only had data from one distance
-    public static final double NECTAR_RPM_PER_INCH = 10.22;
-    public static final double NECTAR_RPM_BASE = 2145;
+    // rpm for each distance (inches, middle of the turret to the hive spot below)
+    // from the CAD physics, matched to the 12/14 shots. in between it figures out by itself
+    // wont shoot closer than the first number or farther than the last
+    public static final double[] POLLEN_TABLE_IN = {35, 40, 45, 50, 55, 60, 65};
+    public static final double[] POLLEN_TABLE_RPM = {3185, 3060, 3035, 3060, 3100, 3160, 3225};
+    public static final double[] NECTAR_TABLE_IN = {40, 45, 50, 55, 60, 65};
+    public static final double[] NECTAR_TABLE_RPM = {3300, 3090, 3010, 2990, 3000, 3030};
 
-    // wont shoot closer or farther than this (inches). only tested 39 to 59
-    public static final double SHOOT_MIN_IN = 32;
-    public static final double SHOOT_MAX_IN = 65;
+    // fixes the whole table at once. find it with ShotTest
+    // best rpm on the robot / rpm in the table. shots short = higher, shots long = lower
+    public static final double POLLEN_RPM_SCALE = 1.0;
+    public static final double NECTAR_RPM_SCALE = 1.0;
+
+    // 0 = right in front of the hive opening. farther to the side than this the ball cant get in
+    public static final double POLLEN_MAX_SIDE_DEG = 65;
+    public static final double NECTAR_MAX_SIDE_DEG = 55;
 
     // flywheel counts as ready this close to the target rpm, this many loops in a row
-    public static final double FLYWHEEL_READY_RPM = 100;
+    public static final double FLYWHEEL_READY_RPM = 75;
     public static final int FLYWHEEL_READY_LOOPS = 3;
     // if its close but never quite ready, shoot anyway after this long
     public static final double SPEED_WAIT_SEC = 2.0;
@@ -52,7 +57,7 @@ public class Constants {
     public static final double TURRET_NUDGE_DEG = 2;
 
     // no pinpoint = turrets straight, rpm for this distance, driver aims the robot
-    public static final double NO_PINPOINT_DISTANCE_IN = 45;
+    public static final double NO_PINPOINT_DISTANCE_IN = 50;
 
     //POWERS (0 to 1)
 
@@ -79,11 +84,11 @@ public class Constants {
     // about how fast it turns, so the code knows how long to wait. a guess, lower = waits longer
     public static final double TURRET_DEG_PER_SEC = 200;
 
-    // middle of each turret compared to the middle of the robot (inches). measure these
-    // forward = toward the intake
-    public static final double POLLEN_TURRET_FORWARD_IN = 0;
+    // middle of each turret compared to the middle of the robot (inches). from the CAD
+    // forward = toward the intake, minus = behind the middle
+    public static final double POLLEN_TURRET_FORWARD_IN = -5.61;
     public static final double POLLEN_TURRET_LEFT_IN = 0;
-    public static final double NECTAR_TURRET_FORWARD_IN = 0;
+    public static final double NECTAR_TURRET_FORWARD_IN = 1.26;
     public static final double NECTAR_TURRET_LEFT_IN = 0;
 
     //FIELD (inches, 0,0 = audience corner on the red side)
@@ -92,11 +97,16 @@ public class Constants {
     public static final double ROBOT_LENGTH_IN = 18;
     public static final double ROBOT_WIDTH_IN = 18;
 
-    // spot on the floor under each hive opening, from the shooting data
-    public static final double[] RED_AUDIENCE_HIVE = {57, 50};
-    public static final double[] RED_FAR_HIVE = {57.2, 91.1};
-    public static final double[] BLUE_AUDIENCE_HIVE = {84.3, 50.4};
-    public static final double[] BLUE_FAR_HIVE = {85, 92};
+    // how far each hive opening is from the middle of the field, from the manual
+    public static final double HIVE_SIDE_IN = 12.75;
+    public static final double HIVE_DEEP_IN = 14.6;
+
+    // spot on the floor under the middle of each hive opening
+    private static final double MIDDLE = FIELD_SIZE_IN / 2;
+    public static final double[] RED_AUDIENCE_HIVE = {MIDDLE - HIVE_SIDE_IN, MIDDLE - HIVE_DEEP_IN};
+    public static final double[] RED_FAR_HIVE = {MIDDLE - HIVE_SIDE_IN, MIDDLE + HIVE_DEEP_IN};
+    public static final double[] BLUE_AUDIENCE_HIVE = {MIDDLE + HIVE_SIDE_IN, MIDDLE - HIVE_DEEP_IN};
+    public static final double[] BLUE_FAR_HIVE = {MIDDLE + HIVE_SIDE_IN, MIDDLE + HIVE_DEEP_IN};
 
     //AUTOS
 
@@ -144,6 +154,9 @@ public class Constants {
     public static final double FLYWHEEL_I = 0;
     public static final double FLYWHEEL_D = 0;
     public static final double FLYWHEEL_F = 11.7;
+
+    // ShotTest: the front edge of the hive opening is this much closer than the hive spot
+    public static final double HIVE_EDGE_IN = 4.7;
 
     // FlywheelTest starts here and cant go past the max
     public static final double FLYWHEEL_START_RPM = 3000;
