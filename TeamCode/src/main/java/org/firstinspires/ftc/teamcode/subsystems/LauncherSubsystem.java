@@ -4,6 +4,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
+import org.firstinspires.ftc.teamcode.utils.HiveCoords;
 
 public class LauncherSubsystem {
     private final ShooterSubsystem pollen = ShooterSubsystem.pollen();
@@ -11,7 +12,11 @@ public class LauncherSubsystem {
     private final ShooterSubsystem[] shooters = {pollen, nectar};
     private final IndexerSubsystem indexer = new IndexerSubsystem();
 
-    private final double[] audienceHive, farHive;
+    private final String color;
+    private final double[] audienceNormal, farNormal;
+    private double[] audienceHive, farHive;
+    private boolean hiveMoved = false;
+    private String saveProblem = "";
 
     private double[] lockedHive = null;
     private double[] hive;
@@ -27,14 +32,21 @@ public class LauncherSubsystem {
     private long lastNs = 0;
 
     public LauncherSubsystem(boolean isRed) {
-        audienceHive = isRed ? Constants.RED_AUDIENCE_HIVE : Constants.BLUE_AUDIENCE_HIVE;
-        farHive = isRed ? Constants.RED_FAR_HIVE : Constants.BLUE_FAR_HIVE;
+        color = isRed ? "red" : "blue";
+        audienceNormal = isRed ? Constants.RED_AUDIENCE_HIVE : Constants.BLUE_AUDIENCE_HIVE;
+        farNormal = isRed ? Constants.RED_FAR_HIVE : Constants.BLUE_FAR_HIVE;
+        audienceHive = audienceNormal.clone();
+        farHive = farNormal.clone();
         hive = audienceHive;
     }
 
     public void init(HardwareMap hwMap) {
         for (ShooterSubsystem s : shooters) s.init(hwMap);
         indexer.init(hwMap);
+
+        audienceHive = HiveCoords.load(color + "_audience", audienceNormal);
+        farHive = HiveCoords.load(color + "_far", farNormal);
+        hive = audienceHive;
     }
 
     public void closeGates() {
@@ -57,6 +69,36 @@ public class LauncherSubsystem {
     public void swapHive() {
         if (lockedHive != null) lockedHive = null;
         else lockedHive = hive == audienceHive ? farHive : audienceHive;
+    }
+
+    public void moveHive(double x, double y) {
+        if (!HiveCoords.onField(hive[0] + x) || !HiveCoords.onField(hive[1] + y)) return;
+        hive[0] += x;
+        hive[1] += y;
+        hiveMoved = true;
+    }
+
+    public void resetHive() {
+        double[] normal = hive == audienceHive ? audienceNormal : farNormal;
+        hive[0] = normal[0];
+        hive[1] = normal[1];
+        hiveMoved = true;
+    }
+
+    public boolean saveHives() {
+        if (!hiveMoved) return false;
+        hiveMoved = false;
+        boolean saved = HiveCoords.save(color + "_audience", audienceHive, audienceNormal);
+        saved = HiveCoords.save(color + "_far", farHive, farNormal) && saved;
+        saveProblem = saved ? "" : "  COULDNT SAVE, write it down";
+        return saved;
+    }
+
+    public String hiveCoords() {
+        double[] normal = hive == audienceHive ? audienceNormal : farNormal;
+        boolean same = hive[0] == normal[0] && hive[1] == normal[1];
+        return String.format("x %.2f  y %.2f%s%s", hive[0], hive[1],
+                same ? "" : String.format("  (Constants: %.2f, %.2f)", normal[0], normal[1]), saveProblem);
     }
 
     public void fire(boolean held, boolean force, double indexerWhenNotFiring) {

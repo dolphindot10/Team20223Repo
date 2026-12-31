@@ -55,6 +55,8 @@ public class Constants {
     // player 2 dpad steps
     public static final double RPM_TRIM_STEP = 50;
     public static final double TURRET_NUDGE_DEG = 2;
+    // hold create + dpad moves the hive spot this many inches
+    public static final double HIVE_STEP_IN = 0.5;
 
     // no pinpoint = turrets straight, rpm for this distance, driver aims the robot
     public static final double NO_PINPOINT_DISTANCE_IN = 50;
@@ -97,7 +99,7 @@ public class Constants {
     public static final double ROBOT_LENGTH_IN = 18;
     public static final double ROBOT_WIDTH_IN = 18;
 
-    // HIVE COORDS, change these. {x, y} on the floor under the middle of each opening
+    // HIVE COORDS, change these (or live: controller 2 hold create + dpad). {x, y} on the floor under the middle of each opening
     // turrets aim here and the rpm distance is measured to here
     public static final double[] RED_AUDIENCE_HIVE = {58, 56.15};
     public static final double[] RED_FAR_HIVE = {58, 85.35};

@@ -23,7 +23,7 @@ public abstract class TeleOp_MatchBase extends OpMode {
 
     private boolean knowsWhereItIs = false;
     private boolean lastIn, lastFull, lastClear, lastReset;
-    private boolean lastFlywheel, lastSwap, lastUp, lastDown, lastLeft, lastRight;
+    private boolean lastFlywheel, lastSwap, lastUp, lastDown, lastLeft, lastRight, lastMovingHive;
     private long lastLoopNs = 0;
 
     protected TeleOp_MatchBase(boolean isRed) {
@@ -124,12 +124,17 @@ public abstract class TeleOp_MatchBase extends OpMode {
     }
 
     private void runShooters(Pose pose, boolean still, double indexerPower) {
-        if (gamepad2.y && !lastFlywheel) launcher.toggleFlywheels();
+        boolean movingHive = gamepad2.back;
+        if (movingHive) moveHive();
+        if (!movingHive && lastMovingHive && launcher.saveHives()) gamepad2.rumble(200);
+        lastMovingHive = movingHive;
+
+        if (!movingHive && gamepad2.y && !lastFlywheel) launcher.toggleFlywheels();
         if (gamepad2.x && !lastSwap) launcher.swapHive();
-        if (gamepad2.dpad_up && !lastUp) launcher.trim(Constants.RPM_TRIM_STEP);
-        if (gamepad2.dpad_down && !lastDown) launcher.trim(-Constants.RPM_TRIM_STEP);
-        if (gamepad2.dpad_left && !lastLeft) launcher.nudge(Constants.TURRET_NUDGE_DEG);
-        if (gamepad2.dpad_right && !lastRight) launcher.nudge(-Constants.TURRET_NUDGE_DEG);
+        if (!movingHive && gamepad2.dpad_up && !lastUp) launcher.trim(Constants.RPM_TRIM_STEP);
+        if (!movingHive && gamepad2.dpad_down && !lastDown) launcher.trim(-Constants.RPM_TRIM_STEP);
+        if (!movingHive && gamepad2.dpad_left && !lastLeft) launcher.nudge(Constants.TURRET_NUDGE_DEG);
+        if (!movingHive && gamepad2.dpad_right && !lastRight) launcher.nudge(-Constants.TURRET_NUDGE_DEG);
 
         lastFlywheel = gamepad2.y;
         lastSwap = gamepad2.x;
@@ -142,6 +147,15 @@ public abstract class TeleOp_MatchBase extends OpMode {
         launcher.fire(gamepad2.right_trigger > 0.5 && still, gamepad2.left_bumper, indexerPower);
 
         if (launcher.getFiredSec() >= Constants.FIRE_CLEAR_SEC) balls.setCount(0);
+    }
+
+    private void moveHive() {
+        double step = Constants.HIVE_STEP_IN;
+        if (gamepad2.dpad_up && !lastUp) launcher.moveHive(0, step);
+        if (gamepad2.dpad_down && !lastDown) launcher.moveHive(0, -step);
+        if (gamepad2.dpad_right && !lastRight) launcher.moveHive(step, 0);
+        if (gamepad2.dpad_left && !lastLeft) launcher.moveHive(-step, 0);
+        if (gamepad2.y && !lastFlywheel) launcher.resetHive();
     }
 
     private Pose resetCorner() {
@@ -161,6 +175,7 @@ public abstract class TeleOp_MatchBase extends OpMode {
         telemetry.addData("Pollen", launcher.pollenStatus());
         telemetry.addData("Nectar", launcher.nectarStatus());
         telemetry.addData("Hive", launcher.hiveStatus());
+        telemetry.addData(lastMovingHive ? "MOVING HIVE SPOT" : "Hive spot", launcher.hiveCoords());
         telemetry.addData("Trim", launcher.trimStatus());
 
         if (gamepad2.right_trigger > 0.5 && !still) telemetry.addLine("STOP DRIVING TO SHOOT (or hold L1)");
@@ -189,6 +204,7 @@ public abstract class TeleOp_MatchBase extends OpMode {
     public void stop() {
         drive.stop();
         intake.stop();
+        launcher.saveHives();
         launcher.stop();
     }
 }
