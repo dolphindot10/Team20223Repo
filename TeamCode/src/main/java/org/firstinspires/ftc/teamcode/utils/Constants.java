@@ -19,6 +19,13 @@ public class Constants {
     public static final double NECTAR_TURRET_STRAIGHT = Double.NaN;
     public static final double NECTAR_TURRET_LEFT_90 = Double.NaN;
 
+    // flower ramp, one servo on each side. unplug the other one while you find these
+    // up = folded so the robot fits in 18 inches, down = just off the floor
+    public static final double RAMP_LEFT_UP = Double.NaN;
+    public static final double RAMP_LEFT_DOWN = Double.NaN;
+    public static final double RAMP_RIGHT_UP = Double.NaN;
+    public static final double RAMP_RIGHT_DOWN = Double.NaN;
+
     //SHOOTING
 
     // rpm for each distance (inches, middle of the turret to the hive spot below)
@@ -83,6 +90,11 @@ public class Constants {
     public static final int MAX_BALLS = 4;
     public static final int FULL_RUMBLE_MS = 1500;
 
+    //FLOWER RAMP
+
+    // seconds to swing all the way. bigger = slower
+    public static final double RAMP_MOVE_SEC = 1.0;
+
     //TURRETS
 
     // how far each one can turn left or right. smaller if the wires pull
@@ -100,8 +112,9 @@ public class Constants {
     //FIELD (inches, 0,0 = audience corner on the red side)
 
     public static final double FIELD_SIZE_IN = 141.5;
-    public static final double ROBOT_LENGTH_IN = 18;
-    public static final double ROBOT_WIDTH_IN = 18;
+    // from the CAD with the ramp up, check with a tape
+    public static final double ROBOT_LENGTH_IN = 17.2;
+    public static final double ROBOT_WIDTH_IN = 17.3;
 
     // HIVE COORDS, change these (or live: controller 2 hold create + dpad). {x, y} on the floor under the middle of each opening
     // turrets aim here and the rpm distance is measured to here
@@ -172,6 +185,8 @@ public class Constants {
     public static final String NECTAR_TURRET_NAME = "nectar_turret_servo";
     public static final String GATE_1_SERVO_NAME = "gate_1_servo";
     public static final String GATE_2_SERVO_NAME = "gate_2_servo";
+    public static final String RAMP_LEFT_SERVO_NAME = "ramp_left_servo";
+    public static final String RAMP_RIGHT_SERVO_NAME = "ramp_right_servo";
     public static final String BALL_DISTANCE_NAME = "ball_distance";
 
     //======== OLDER STUFF. drive names, drive directions and the sticks are still used,
@@ -183,8 +198,11 @@ public class Constants {
     // or if square in TeleOp_DrivetrainTest spins the back right wheel
     public static final boolean DRIVE_FRONT_FLIPPED = false;
 
-    // true if pushing the robot front first makes x go DOWN after pressing options
-    public static final boolean PINPOINT_FRONT_FLIPPED = false;
+    // do the corner reset, turn the robot to heading 0, then push it by hand
+    // push forward and x goes DOWN = flip the first one
+    // push left and y goes DOWN = flip the second one
+    public static final boolean FORWARD_POD_REVERSED = false;
+    public static final boolean SIDE_POD_REVERSED = true;
 
     //CONFIG NAMES (match the driver hub exactly)
 

@@ -5,6 +5,7 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.subsystems.BallCounterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.FlowerRampSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LocalizationSubsystem;
@@ -19,10 +20,11 @@ public abstract class TeleOp_MatchBase extends OpMode {
     private final LocalizationSubsystem localization = new LocalizationSubsystem();
     private final IntakeSubsystem intake = new IntakeSubsystem();
     private final BallCounterSubsystem balls = new BallCounterSubsystem();
+    private final FlowerRampSubsystem ramp = new FlowerRampSubsystem();
     private final LauncherSubsystem launcher;
 
     private boolean knowsWhereItIs = false;
-    private boolean lastIn, lastFull, lastClear, lastReset;
+    private boolean lastIn, lastFull, lastClear, lastReset, lastRamp;
     private boolean lastFlywheel, lastSwap, lastUp, lastDown, lastLeft, lastRight, lastMovingHive;
     private boolean lastRobotStep;
     private long nextRobotStepNs = 0;
@@ -43,6 +45,7 @@ public abstract class TeleOp_MatchBase extends OpMode {
         localization.init(hardwareMap);
         intake.init(hardwareMap);
         balls.init(hardwareMap);
+        ramp.init(hardwareMap);
         launcher.init(hardwareMap);
 
         balls.setCount(RobotMemory.lastBalls);
@@ -88,6 +91,10 @@ public abstract class TeleOp_MatchBase extends OpMode {
         double rotate = deadband(gamepad1.right_stick_x);
         drive.drive(forward, strafe, rotate, gamepad1.right_bumper ? Constants.SLOW_DRIVE_SPEED : 1.0);
         boolean still = forward == 0 && strafe == 0 && rotate == 0;
+
+        if (gamepad1.a && !lastRamp) ramp.toggle();
+        lastRamp = gamepad1.a;
+        ramp.update();
 
         double indexerPower = runIntake();
         runShooters(pose, still, indexerPower);
@@ -211,6 +218,7 @@ public abstract class TeleOp_MatchBase extends OpMode {
         telemetry.addData("Hive", launcher.hiveStatus());
         telemetry.addData(lastMovingHive ? "MOVING HIVE SPOT" : "Hive spot", launcher.hiveCoords());
         telemetry.addData("Trim", launcher.trimStatus());
+        telemetry.addData("Flower ramp", ramp.status());
 
         if (gamepad2.right_trigger > 0.5 && !still) telemetry.addLine("STOP DRIVING TO SHOOT (or hold L1)");
 
@@ -230,6 +238,7 @@ public abstract class TeleOp_MatchBase extends OpMode {
     public void stop() {
         drive.stop();
         intake.stop();
+        ramp.off();
         launcher.saveHives();
         launcher.stop();
     }

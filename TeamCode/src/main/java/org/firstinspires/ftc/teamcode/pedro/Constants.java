@@ -4,11 +4,12 @@ import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_LEFT_MOTOR_NAM
 import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_LEFT_REVERSED;
 import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_RIGHT_MOTOR_NAME;
 import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_RIGHT_REVERSED;
+import static org.firstinspires.ftc.teamcode.utils.Constants.FORWARD_POD_REVERSED;
 import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_LEFT_MOTOR_NAME;
 import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_LEFT_REVERSED;
 import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_RIGHT_MOTOR_NAME;
 import static org.firstinspires.ftc.teamcode.utils.Constants.FRONT_RIGHT_REVERSED;
-import static org.firstinspires.ftc.teamcode.utils.Constants.PINPOINT_FRONT_FLIPPED;
+import static org.firstinspires.ftc.teamcode.utils.Constants.SIDE_POD_REVERSED;
 
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
@@ -46,20 +47,19 @@ public class Constants {
     );
 
     //LOCALIZER
-    // from PinpointTuner on the robot
+    // pod spots are from the CAD, run PinpointTuner on the new robot to check them
     public static PinpointConfig localizerConfig = new PinpointConfig(
             c -> {
                 c.name.set("pinpoint");
                 c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
                 // how far the pods are from robot center in inches
-                // turning the front around flips both offsets and both directions
-                double flip = PINPOINT_FRONT_FLIPPED ? -1 : 1;
-                c.xPodOffset.set(flip * -2.7800128966804567);
-                c.yPodOffset.set(flip * 5.948307908426119);
-                c.xPodDirection.set(PINPOINT_FRONT_FLIPPED
+                // x pod: left is plus. y pod: forward is plus
+                c.xPodOffset.set(-5.17);
+                c.yPodOffset.set(0.19);
+                c.xPodDirection.set(FORWARD_POD_REVERSED
                         ? GoBildaPinpointDriver.EncoderDirection.REVERSED : GoBildaPinpointDriver.EncoderDirection.FORWARD);
-                c.yPodDirection.set(PINPOINT_FRONT_FLIPPED
-                        ? GoBildaPinpointDriver.EncoderDirection.FORWARD : GoBildaPinpointDriver.EncoderDirection.REVERSED);
+                c.yPodDirection.set(SIDE_POD_REVERSED
+                        ? GoBildaPinpointDriver.EncoderDirection.REVERSED : GoBildaPinpointDriver.EncoderDirection.FORWARD);
                 c.globalDistanceUnit.set(DistanceUnit.INCH);
                 c.offsetUnits.set(DistanceUnit.INCH);
             }

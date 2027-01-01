@@ -15,12 +15,20 @@ public class TeleOp_GateServoTest extends OpMode {
             new GateSubsystem(Constants.GATE_1_SERVO_NAME),
             new GateSubsystem(Constants.GATE_2_SERVO_NAME),
             new GateSubsystem(Constants.POLLEN_TURRET_NAME),
-            new GateSubsystem(Constants.NECTAR_TURRET_NAME)};
+            new GateSubsystem(Constants.NECTAR_TURRET_NAME),
+            new GateSubsystem(Constants.RAMP_LEFT_SERVO_NAME),
+            new GateSubsystem(Constants.RAMP_RIGHT_SERVO_NAME)};
 
-    private final String[] labels = {"Gate 1", "Gate 2", "Pollen turret", "Nectar turret"};
+    private final String[] labels = {"Gate 1", "Gate 2", "Pollen turret", "Nectar turret", "Ramp left", "Ramp right"};
 
-    private final double[] closed = {Double.NaN, Double.NaN, Double.NaN, Double.NaN};
-    private final double[] open = {Double.NaN, Double.NaN, Double.NaN, Double.NaN};
+    private final String[] warnings = {
+            "ARM OFF THE SERVO FIRST, then X. it can spin a few turns",
+            "hands and wires clear, then X. the turret will swing",
+            "UNPLUG THE OTHER RAMP SERVO, ARM OFF THIS ONE, then X"};
+    private final String[] saved = {"closed %s   open %s", "straight %s   left 90 %s", "up %s   down %s"};
+
+    private final double[] closed = {Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN};
+    private final double[] open = {Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN};
 
     private int pick = 0;
 
@@ -83,18 +91,17 @@ public class TeleOp_GateServoTest extends OpMode {
         if (!gate.isConnected()) {
             telemetry.addLine("NOT IN THE CONFIG: add " + gate.getName());
         } else if (!gate.isOn()) {
-            telemetry.addLine(pick < 2 ? "OFF. ARM OFF THE SERVO FIRST, then X. it can spin a few turns"
-                    : "OFF. hands and wires clear, then X. the turret will swing");
+            telemetry.addLine("OFF. " + warnings[pick / 2]);
         } else {
             telemetry.addData("POSITION", "%.3f", gate.getPosition());
         }
         for (int i = 0; i < gates.length; i++) {
-            telemetry.addData(labels[i], i < 2 ? "closed %s   open %s" : "straight %s   left 90 %s", show(closed[i]), show(open[i]));
+            telemetry.addData(labels[i], saved[i / 2], show(closed[i]), show(open[i]));
         }
         telemetry.addLine("X = middle   B = off");
         telemetry.addLine("dpad U/D = small step   Y/A = big step");
-        telemetry.addLine("LB = save closed / straight   RB = save open / left 90");
-        telemetry.addLine("LT = go to closed / straight   RT = go to open / left 90");
+        telemetry.addLine("LB = save closed / straight / up   RB = save open / left 90 / down");
+        telemetry.addLine("LT = go to closed / straight / up   RT = go to open / left 90 / down");
         telemetry.addData("Loop ms", "%.1f", loopMs);
         telemetry.update();
     }
