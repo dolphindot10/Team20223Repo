@@ -112,8 +112,8 @@ public class Constants {
 
     public static final String POLLEN_FLYWHEEL_NAME = "pollen_flywheel";
     public static final String NECTAR_FLYWHEEL_NAME = "nectar_flywheel";
-    public static final String POLLEN_TURRET_NAME = "pollen_turret_servo";
-    public static final String NECTAR_TURRET_NAME = "nectar_turret_servo";
+    public static final String POLLEN_TURRET_NAME = "pollen_turret";
+    public static final String NECTAR_TURRET_NAME = "nectar_turret";
     public static final String GATE_1_SERVO_NAME = "gate_1_servo";
     public static final String GATE_2_SERVO_NAME = "gate_2_servo";
     public static final String RAMP_LEFT_SERVO_NAME = "ramp_left_servo";
