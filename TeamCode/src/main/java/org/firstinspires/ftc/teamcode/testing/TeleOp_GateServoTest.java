@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.utils.Constants;
 @TeleOp(name = "GateServoTest", group = "Testing")
 public class TeleOp_GateServoTest extends OpMode {
     // how much each press moves it
+    // servo numbers go 0 to 1, so 0.002 is tiny
     private static final double SMALL_STEP = 0.002;
     private static final double BIG_STEP = 0.01;
 
@@ -34,6 +35,7 @@ public class TeleOp_GateServoTest extends OpMode {
     private final String[] saved = {"closed %s   open %s", "straight %s   left 90 %s", "up %s   down %s"};
 
     // the numbers you saved. NaN = not saved yet
+    // one spot in the list for each servo, same order as above
     private final double[] closed = {Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN};
     private final double[] open = {Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN};
 
@@ -48,6 +50,7 @@ public class TeleOp_GateServoTest extends OpMode {
     // runs once on INIT. nothing moves yet
     @Override
     public void init() {
+        // : means "each one in". so init every servo in the list
         for (GateSubsystem gate : gates) gate.init(hardwareMap);
 
         telemetry.addLine("TAKE THE ARM OFF THE SERVO before the first X press");
@@ -62,6 +65,7 @@ public class TeleOp_GateServoTest extends OpMode {
         boolean rt = gamepad1.right_trigger > 0.5;
 
         // dpad left / right picks a servo
+        // stops at the first and the last one
         if (gamepad1.dpad_left && !lastLeft) pick = Math.max(0, pick - 1);
         if (gamepad1.dpad_right && !lastRight) pick = Math.min(gates.length - 1, pick + 1);
 
@@ -75,6 +79,7 @@ public class TeleOp_GateServoTest extends OpMode {
 
         // only if its on
         if (gate.isOn()) {
+            // 0 = dont move
             double step = 0;
             // small steps on the dpad, big steps on triangle and cross
             if (gamepad1.dpad_up && !lastUp) step = SMALL_STEP;
@@ -85,10 +90,13 @@ public class TeleOp_GateServoTest extends OpMode {
             if (step != 0) gate.setPosition(gate.getPosition() + step);
 
             // L1 and R1 save the spot its at
+            // closed is also straight (turrets) and up (ramp)
+            // open is also left 90 (turrets) and down (ramp)
             if (gamepad1.left_bumper) closed[pick] = gate.getPosition();
             if (gamepad1.right_bumper) open[pick] = gate.getPosition();
 
             // L2 and R2 go back to the saved spots
+            // only if you saved one. ! isNaN = its a real number
             if (lt && !lastLT && !Double.isNaN(closed[pick])) gate.setPosition(closed[pick]);
             if (rt && !lastRT && !Double.isNaN(open[pick])) gate.setPosition(open[pick]);
         }
@@ -120,6 +128,7 @@ public class TeleOp_GateServoTest extends OpMode {
         } else {
             telemetry.addData("POSITION", "%.3f", gate.getPosition());
         }
+        // shows all 6 servos. i / 2 picks the words, whole numbers drop the .5
         for (int i = 0; i < gates.length; i++) {
             telemetry.addData(labels[i], saved[i / 2], show(closed[i]), show(open[i]));
         }
@@ -133,6 +142,7 @@ public class TeleOp_GateServoTest extends OpMode {
 
     // number with 3 decimals, or not saved
     private String show(double p) {
+        // %.3f = 3 decimals, like 0.412
         return Double.isNaN(p) ? "not saved" : String.format("%.3f", p);
     }
 

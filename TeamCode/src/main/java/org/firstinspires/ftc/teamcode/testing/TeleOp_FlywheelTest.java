@@ -16,6 +16,7 @@ public class TeleOp_FlywheelTest extends OpMode {
     // both flywheels, and the one we picked
     private final FlywheelSubsystem pollen = new FlywheelSubsystem(Constants.POLLEN_FLYWHEEL_NAME, Constants.POLLEN_FLYWHEEL_REVERSED);
     private final FlywheelSubsystem nectar = new FlywheelSubsystem(Constants.NECTAR_FLYWHEEL_NAME, Constants.NECTAR_FLYWHEEL_REVERSED);
+    // this one points at pollen or nectar, so the code below works for both
     private FlywheelSubsystem flywheel = pollen;
 
     // the speed to spin at
@@ -36,10 +37,12 @@ public class TeleOp_FlywheelTest extends OpMode {
     // runs once on INIT
     @Override
     public void init() {
+        // faster sensor reading
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
+        // find both motors
         pollen.init(hardwareMap);
         nectar.init(hardwareMap);
     }
@@ -53,6 +56,7 @@ public class TeleOp_FlywheelTest extends OpMode {
 
         // cross = on / off, and restart the timer
         if (gamepad1.a && !lastA) {
+            // flips between on and off
             on = !on;
             startNs = System.nanoTime();
             secondsToSpeed = 0;
@@ -83,6 +87,7 @@ public class TeleOp_FlywheelTest extends OpMode {
 
         long now = System.nanoTime();
         // just got to speed for the first time, save how long it took
+        // == 0 means we havent saved it yet
         if (on && secondsToSpeed == 0 && flywheel.getRpm() >= targetRpm - Constants.FLYWHEEL_READY_RPM) {
             secondsToSpeed = (now - startNs) / 1e9;
         }
@@ -101,6 +106,7 @@ public class TeleOp_FlywheelTest extends OpMode {
 
         telemetry.addData("Actual RPM", "%.0f", flywheel.getRpm());
 
+        // minus = too slow, plus = too fast. close to 0 is good
         telemetry.addData("Difference", "%.0f", flywheel.getRpm() - (on ? targetRpm : 0));
 
         telemetry.addData("Seconds to get to speed", "%.1f", secondsToSpeed);
@@ -111,6 +117,7 @@ public class TeleOp_FlywheelTest extends OpMode {
     }
 
     // stop the old one before switching
+    // it also turns off, so you press cross again for the other one
     private void pick(FlywheelSubsystem next) {
         flywheel.stop();
         on = false;

@@ -36,10 +36,12 @@ public class TeleOp_RobotTest extends OpMode {
     // runs once on INIT
     @Override
     public void init() {
+        // faster sensor reading
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
+        // find all the hardware
         drive.init(hardwareMap);
         intake.init(hardwareMap);
         indexer.init(hardwareMap);
@@ -54,15 +56,18 @@ public class TeleOp_RobotTest extends OpMode {
         double forward = deadband(-gamepad1.left_stick_y);
         double strafe = deadband(gamepad1.left_stick_x);
         double rotate = deadband(gamepad1.right_stick_x);
+        // R1 = slow
         double speed = gamepad1.right_bumper ? Constants.SLOW_DRIVE_SPEED : 1.0;
         drive.drive(forward, strafe, rotate, speed);
 
         // up / down = indexer speed, right / left = intake speed
+        // && !lastUp = one press counts once
         if (gamepad1.dpad_up && !lastUp) indexerPower += 0.1;
         if (gamepad1.dpad_down && !lastDown) indexerPower -= 0.1;
         if (gamepad1.dpad_right && !lastRight) intakePower += 0.1;
         if (gamepad1.dpad_left && !lastLeft) intakePower -= 0.1;
 
+        // remember the buttons for the next loop
         lastUp = gamepad1.dpad_up;
         lastDown = gamepad1.dpad_down;
         lastLeft = gamepad1.dpad_left;
@@ -70,6 +75,7 @@ public class TeleOp_RobotTest extends OpMode {
 
         // square = gate 1 open / closed
         if (gamepad1.x && !lastX) {
+            // flip it, then go to that spot. if the number is still NaN it doesnt move
             gate1Open = !gate1Open;
             gate1.setPosition(gate1Open ? Constants.GATE_1_OPEN : Constants.GATE_1_CLOSED);
         }
@@ -79,6 +85,7 @@ public class TeleOp_RobotTest extends OpMode {
             gate2.setPosition(gate2Open ? Constants.GATE_2_OPEN : Constants.GATE_2_CLOSED);
         }
 
+        // remember these too
         lastX = gamepad1.x;
         lastY = gamepad1.y;
 
@@ -90,6 +97,7 @@ public class TeleOp_RobotTest extends OpMode {
         if (gamepad1.right_trigger > 0.5) {
             intake.setPower(intakePower);
         } else if (gamepad1.left_trigger > 0.5) {
+            // minus = the other way
             intake.setPower(-intakePower);
         } else {
             intake.stop();
@@ -132,6 +140,7 @@ public class TeleOp_RobotTest extends OpMode {
     }
 
     // tiny stick numbers count as 0
+    // deadband = the small zone around the middle of the stick that we ignore
     private double deadband(double stick) {
         return Math.abs(stick) < Constants.STICK_DEADBAND ? 0 : stick;
     }

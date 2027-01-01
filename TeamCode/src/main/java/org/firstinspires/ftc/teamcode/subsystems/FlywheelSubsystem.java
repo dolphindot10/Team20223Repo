@@ -15,17 +15,20 @@ public class FlywheelSubsystem {
     private final boolean reversed;
 
     // Ex = the kind that can hold a speed
+    // empty until init finds it
     private DcMotorEx motor;
 
     // the speed we want
     private double targetRpm = 0;
 
     // you give it the name and the direction
+    // constructor. we make 2 flywheels with this same file
     public FlywheelSubsystem(String name, boolean reversed) {
         this.name = name;
         this.reversed = reversed;
     }
 
+    // runs once on INIT
     public void init(HardwareMap hwMap) {
         // find it
         motor = hwMap.tryGet(DcMotorEx.class, name);
@@ -50,10 +53,12 @@ public class FlywheelSubsystem {
     }
 
     // spin at this speed
+    // example: setRpm(3000) = 3000 turns every minute
     public void setRpm(double rpm) {
         // remember it
         targetRpm = rpm;
 
+        // no motor, so skip the rest
         if (motor == null) return;
 
         // 0 means off
@@ -66,6 +71,8 @@ public class FlywheelSubsystem {
         double motorRpm = rpm / Constants.FLYWHEEL_RATIO;
 
         // the motor wants ticks per second, so turn rpm into that
+        // example: 3000 rpm x 28 ticks / 60 seconds = 1400 ticks per second
+        // the motor fixes itself after this, it gives more power when its too slow
         motor.setVelocity(motorRpm * Constants.FLYWHEEL_TICKS_PER_REV / 60.0);
     }
 
@@ -80,6 +87,7 @@ public class FlywheelSubsystem {
     }
 
     // the speed it really is
+    // when a ball goes through, this number drops for a moment
     public double getRpm() {
         if (motor == null) return 0;
 
@@ -94,6 +102,7 @@ public class FlywheelSubsystem {
         return motor != null;
     }
 
+    // gives the config name, so the screen can say which one is missing
     public String getName() {
         return name;
     }

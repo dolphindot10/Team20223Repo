@@ -33,6 +33,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 public class Constants {
     //DRIVETRAIN
     // names from the driver hub
+    // c = the settings. c.something.set(...) changes one of them
     public static MecanumConfig drivetrainConfig = new MecanumConfig(
             c -> {
                 // has to match the config on the phone exactly
@@ -59,6 +60,7 @@ public class Constants {
                 c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
                 // how far the pods are from robot center in inches
                 // x pod: left is plus. y pod: forward is plus
+                // if these are wrong the position is off when the robot turns
                 c.xPodOffset.set(-5.17);
                 c.yPodOffset.set(0.19);
                 // flip these in utils/Constants if x or y counts backwards
@@ -66,6 +68,7 @@ public class Constants {
                         ? GoBildaPinpointDriver.EncoderDirection.REVERSED : GoBildaPinpointDriver.EncoderDirection.FORWARD);
                 c.yPodDirection.set(SIDE_POD_REVERSED
                         ? GoBildaPinpointDriver.EncoderDirection.REVERSED : GoBildaPinpointDriver.EncoderDirection.FORWARD);
+                // use inches for everything
                 c.globalDistanceUnit.set(DistanceUnit.INCH);
                 c.offsetUnits.set(DistanceUnit.INCH);
             }
@@ -106,6 +109,7 @@ public class Constants {
     );
 
     // every opmode calls this to get the follower
+    // follower = the part of pedro that drives along a path
     public static Follower create(HardwareMap h) {
         return new Follower(new PinpointLocalizer(h, localizerConfig), new Mecanum(h, drivetrainConfig), new Foresight(foresightConfig));
     }

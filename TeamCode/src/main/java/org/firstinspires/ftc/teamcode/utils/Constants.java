@@ -11,6 +11,7 @@ public class Constants {
 
     // gate 1 = pollen, gate 2 = nectar
     // NaN = not a number, means we didnt find it yet
+    // when you find the number, type it over Double.NaN. example: = 0.412;
     public static final double GATE_1_CLOSED = Double.NaN;
     public static final double GATE_1_OPEN = Double.NaN;
     public static final double GATE_2_CLOSED = Double.NaN;
@@ -34,6 +35,7 @@ public class Constants {
     // rpm for each distance (inches, middle of the turret to the hive spot below)
     // from the CAD physics, matched to the 12/14 shots. in between it figures out by itself
     // wont shoot closer than the first number or farther than the last
+    // {} = a list. they line up: 35 in goes with 3185 rpm, 40 in goes with 3060
     public static final double[] POLLEN_TABLE_IN = {35, 40, 45, 50, 55, 60, 65};
     public static final double[] POLLEN_TABLE_RPM = {3185, 3060, 3035, 3060, 3100, 3160, 3225};
     public static final double[] NECTAR_TABLE_IN = {40, 45, 50, 55, 60, 65};
@@ -41,6 +43,7 @@ public class Constants {
 
     // fixes the whole table at once. find it with ShotTest
     // best rpm on the robot / rpm in the table. shots short = higher, shots long = lower
+    // example: 1.03 makes every rpm in the pollen table 3 percent higher
     public static final double POLLEN_RPM_SCALE = 1.0;
     public static final double NECTAR_RPM_SCALE = 1.0;
 
@@ -49,6 +52,7 @@ public class Constants {
     public static final double NECTAR_MAX_SIDE_DEG = 55;
 
     // flywheel counts as ready this close to the target rpm, this many loops in a row
+    // example: we want 3000, so 2925 to 3075 counts as ready
     public static final double FLYWHEEL_READY_RPM = 75;
     public static final int FLYWHEEL_READY_LOOPS = 3;
     // if its close but never quite ready, shoot anyway after this long
@@ -77,6 +81,7 @@ public class Constants {
 
     //POWERS (0 to 1)
 
+    // 0 = off, 1 = full power
     public static final double INTAKE_POWER = 0.8;
     // the robot rolls forward this fast by itself while it intakes. 0 = off
     public static final double INTAKE_DRIVE_POWER = 0.2;
@@ -124,6 +129,7 @@ public class Constants {
 
     // HIVE COORDS, change these (or live: controller 2 hold create + dpad). {x, y} on the floor under the middle of each opening
     // turrets aim here and the rpm distance is measured to here
+    // first number is x (toward blue), second is y (toward the far wall)
     public static final double[] RED_AUDIENCE_HIVE = {58, 56.15};
     public static final double[] RED_FAR_HIVE = {58, 85.35};
     public static final double[] BLUE_AUDIENCE_HIVE = {83.5, 56.15};
@@ -132,6 +138,7 @@ public class Constants {
     //AUTOS
 
     // {start}, {drive here first}, {park}. same points as the pedro visualizer
+    // each {x, y} is one spot, and the outside {} is the list of 3 spots
     public static final double[][] RED_AUDIENCE_PATH = {{63, 9}, {22, 24}, {14, 108}};
     public static final double[][] RED_FAR_PATH = {{63, 132.5}, {63, 120}, {14, 108}};
     public static final double[][] BLUE_AUDIENCE_PATH = {{78.5, 9}, {78.5, 21.5}, {127.5, 33.5}};
@@ -169,11 +176,13 @@ public class Constants {
     public static final boolean NECTAR_FLYWHEEL_REVERSED = false;
 
     // 6000 rpm bare gobilda = 28 ticks per motor turn
+    // tick = the smallest turn the motor can feel. it counts them to know its speed
     public static final double FLYWHEEL_TICKS_PER_REV = 28;
     // wheel turns per motor turn. 1.0 = same speed
     public static final double FLYWHEEL_RATIO = 1.0;
 
     // speed control. always reads low = raise F a little. slow to recover = raise P a little
+    // F = the main push for a speed. P = extra push when the speed is off. I and D not used
     public static final double FLYWHEEL_P = 1.2;
     public static final double FLYWHEEL_I = 0;
     public static final double FLYWHEEL_D = 0;
@@ -188,6 +197,7 @@ public class Constants {
 
     //NEW ROBOT CONFIG NAMES (match the driver hub exactly, drive and intake names are below)
 
+    // if one letter is different the code cant find it
     public static final String POLLEN_FLYWHEEL_NAME = "pollen_flywheel";
     public static final String NECTAR_FLYWHEEL_NAME = "nectar_flywheel";
     public static final String POLLEN_TURRET_NAME = "pollen_turret_servo";

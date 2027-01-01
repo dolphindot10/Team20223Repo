@@ -48,6 +48,7 @@ public class TeleOp_IntakeTransfer extends OpMode {
     // runs over and over between INIT and START
     @Override
     public void init_loop() {
+        // shows problems before the match even starts, so you can fix the config
         showMissing();
         telemetry.addLine("R2 both   R1 intake   L1 transfer   L2 both backwards");
         telemetry.addLine("IT DRIVES FORWARD BY ITSELF WHILE INTAKING");
@@ -58,12 +59,14 @@ public class TeleOp_IntakeTransfer extends OpMode {
     @Override
     public void loop() {
         // check the ball sensor first
+        // give it the power so it knows if balls go in or out
         balls.update(intake.getPower());
 
         // triangle = count back to 0
         if (gamepad1.y) balls.setCount(0);
 
         // pressed now but not last loop = a new press. += adds to the number
+        // without the last check, holding it for 1 second would add 0.1 about 50 times
         if (gamepad1.dpad_up && !lastUp) transferPower += 0.1;
         if (gamepad1.dpad_down && !lastDown) transferPower -= 0.1;
         if (gamepad1.dpad_right && !lastRight) intakePower += 0.1;
@@ -82,8 +85,10 @@ public class TeleOp_IntakeTransfer extends OpMode {
         lastRight = gamepad1.dpad_right;
 
         // keep the speeds from 0 to 1
+        // inside first: Math.min stops it at 1. then Math.max stops it at 0
         intakePower = Math.max(0, Math.min(1, intakePower));
         transferPower = Math.max(0, Math.min(1, transferPower));
+        // rolling never goes over 0.5, so it cant take off
         rollPower = Math.max(0, Math.min(0.5, rollPower));
 
         // triggers go from 0 to 1, so past half = pressed
@@ -91,15 +96,18 @@ public class TeleOp_IntakeTransfer extends OpMode {
         boolean backwards = gamepad1.left_trigger > 0.5;
         boolean full = balls.isFull();
         // R2 or R1 means intake. false at 4 until they let go and hold again
+        // || means or
         boolean canIntake = balls.canIntake(both || gamepad1.right_bumper);
 
         // L2 spits everything out
+        // minus power = the motor turns the other way
         if (backwards) {
             intake.setPower(-intakePower);
             transfer.setPower(-transferPower);
         } else {
             // intake and transfer each run only if their button is held
             intake.setPower(canIntake ? intakePower : 0);
+            // L1 or R2 runs the transfer. it keeps going even at 4 balls
             transfer.setPower(both || gamepad1.left_bumper ? transferPower : 0);
         }
 
@@ -113,6 +121,7 @@ public class TeleOp_IntakeTransfer extends OpMode {
         drive.drive(forward, strafe, rotate, 1.0);
 
         // just hit 4, shake the controller
+        // only once, not every loop
         if (full && !lastFull) gamepad1.rumble(1.0, 1.0, Constants.FULL_RUMBLE_MS);
         lastFull = full;
 
@@ -134,6 +143,7 @@ public class TeleOp_IntakeTransfer extends OpMode {
     }
 
     // says which parts are not in the config
+    // made into its own method because init and loop both need it
     private void showMissing() {
         if (!drive.isConnected()) telemetry.addLine("MISSING A DRIVE MOTOR, WONT DRIVE: check the config names");
         if (!intake.isConnected()) telemetry.addLine("NO INTAKE MOTOR: add " + Constants.INTAKE_MOTOR_NAME + " to the config");

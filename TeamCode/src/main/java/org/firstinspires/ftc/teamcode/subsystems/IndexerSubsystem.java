@@ -18,6 +18,7 @@ public class IndexerSubsystem {
     // the last power we sent
     private double power = 0;
 
+    // runs once on INIT
     public void init(HardwareMap hwMap) {
         // find it by name
         motor = hwMap.tryGet(DcMotorEx.class, Constants.INDEXER_MOTOR_NAME);
@@ -40,9 +41,11 @@ public class IndexerSubsystem {
     }
 
     // + moves balls up, - moves them down
+    // p is the power we get, power is the one we save
     public void setPower(double p) {
         power = p;
 
+        // a one line if. only runs the motor if it was found
         if (motor != null) motor.setPower(p);
     }
 
@@ -57,6 +60,7 @@ public class IndexerSubsystem {
     }
 
     // how fast it really spins
+    // only for the screen, nothing waits for it
     public double getRpm() {
         if (motor == null) return 0;
 

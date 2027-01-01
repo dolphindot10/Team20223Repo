@@ -53,10 +53,12 @@ public class TeleOp_ShotTest extends OpMode {
     // runs once on INIT
     @Override
     public void init() {
+        // faster sensor reading
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
+        // find all the hardware
         pollenWheel.init(hardwareMap);
         nectarWheel.init(hardwareMap);
         pollenTurret.init(hardwareMap);
@@ -77,13 +79,16 @@ public class TeleOp_ShotTest extends OpMode {
         if (gamepad1.right_bumper && !nectar) pick(true);
 
         // right / left = distance, up / down = rpm
+        // each press is 5 in. changing it goes back to the table rpm
         if (gamepad1.dpad_right && !lastRight) moveTo(distance + 5);
         if (gamepad1.dpad_left && !lastLeft) moveTo(distance - 5);
+        // 25 rpm each press
         if (gamepad1.dpad_up && !lastUp) changeRpm(25);
         if (gamepad1.dpad_down && !lastDown) changeRpm(-25);
 
         // cross = flywheel, square = made it, circle = missed, triangle = save
         if (gamepad1.a && !lastA) on = !on;
+        // ++ = add 1
         if (gamepad1.x && !lastX) made++;
         if (gamepad1.b && !lastB) missed++;
         if (gamepad1.y && !lastY) save();
@@ -101,6 +106,7 @@ public class TeleOp_ShotTest extends OpMode {
         // spin it, and point the turret straight
         if (on) {
             wheel().setRpm(rpm);
+            // picks a turret, then points it at 0 (straight)
             (nectar ? nectarTurret : pollenTurret).aim(0);
         } else {
             wheel().stop();
@@ -108,6 +114,7 @@ public class TeleOp_ShotTest extends OpMode {
 
         // hold R2 to shoot. only opens the gate for the ball we picked
         boolean feed = on && gamepad1.right_trigger > 0.5;
+        // open only if we are feeding and its the right ball. everything else = closed
         pollenGate.setPosition(feed && !nectar ? Constants.GATE_1_OPEN : Constants.GATE_1_CLOSED);
         nectarGate.setPosition(feed && nectar ? Constants.GATE_2_OPEN : Constants.GATE_2_CLOSED);
         indexer.setPower(feed ? Constants.INDEXER_FIRE_POWER : 0);
@@ -117,6 +124,7 @@ public class TeleOp_ShotTest extends OpMode {
 
     // the flywheel we picked
     private FlywheelSubsystem wheel() {
+        // true = nectar, false = pollen
         return nectar ? nectarWheel : pollenWheel;
     }
 
@@ -127,6 +135,7 @@ public class TeleOp_ShotTest extends OpMode {
 
     // go back to the table rpm and start counting over
     private void useTable() {
+        // table rpm x the scale from Constants
         rpm = tableRpm() * (nectar ? Constants.NECTAR_RPM_SCALE : Constants.POLLEN_RPM_SCALE);
         made = 0;
         missed = 0;
@@ -188,6 +197,7 @@ public class TeleOp_ShotTest extends OpMode {
 
     // battery volts. a low battery shoots shorter
     private double battery() {
+        // checks every hub and keeps the highest number
         double volts = 0;
         for (VoltageSensor sensor : hardwareMap.getAll(VoltageSensor.class)) {
             volts = Math.max(volts, sensor.getVoltage());
@@ -204,6 +214,7 @@ public class TeleOp_ShotTest extends OpMode {
         if (!wheel().isConnected()) telemetry.addLine("NO MOTOR " + wheel().getName());
         telemetry.addData("Ball (L1 pollen, R1 nectar)", nectar ? "NECTAR" : "POLLEN");
         telemetry.addData("Distance (dpad L/R)", "%.0f in", distance);
+        // measure this on the floor with a tape and put the robot there
         telemetry.addData("Tape: turret middle to under the front edge", "%.1f in", distance - Constants.HIVE_EDGE_IN);
         telemetry.addData("Flywheel (cross)", on ? "ON, hold R2 to feed" : "off");
         telemetry.addData("Rpm (dpad U/D)", "%.0f, want %.0f", wheel().getRpm(), rpm);

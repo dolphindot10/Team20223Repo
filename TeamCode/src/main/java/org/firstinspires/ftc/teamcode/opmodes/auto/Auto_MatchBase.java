@@ -16,9 +16,12 @@ import org.firstinspires.ftc.teamcode.utils.RobotMemory;
 // the 4 autos run this and only tell it the color, the path and which way to face
 public abstract class Auto_MatchBase extends OpMode {
     // the steps. it is always in exactly one of these
+    // enum = a list of names we made up. DRIVE_OUT = going to the first spot
+    // BLIND = no pinpoint, DONE = finished
     private enum State { WAIT, SHOOT, DRIVE_OUT, DRIVE_PARK, BLIND, DONE }
 
     // 3 spots: start, drive here first, park
+    // a list of lists. path[0] is the start, path[0][0] is its x and path[0][1] is its y
     private final double[][] path;
     // which way it faces the whole time
     private final double headingDeg;
@@ -56,6 +59,7 @@ public abstract class Auto_MatchBase extends OpMode {
     protected Auto_MatchBase(boolean isRed, double[][] path, double headingDeg, boolean hiveStartsUp) {
         this.path = path;
         this.headingDeg = headingDeg;
+        // toRadians because Pose wants radians. 180 degrees = 3.14 radians
         startPose = new Pose(path[0][0], path[0][1], Math.toRadians(headingDeg));
         lastGoodPose = startPose;
         launcher = new LauncherSubsystem(isRed);
@@ -83,10 +87,13 @@ public abstract class Auto_MatchBase extends OpMode {
     @Override
     public void init_loop() {
         // keep telling it we are at the start spot
+        // so if someone bumps the robot before START it still thinks its at the start
         localization.setPose(startPose);
 
         // square changes the plan, dpad changes the wait
+        // ! flips it between shoot and just park
         if (gamepad1.x && !lastX) shoot = !shoot;
+        // from 0 to 15 seconds
         if (gamepad1.dpad_up && !lastUp) waitSec = Math.min(15, waitSec + 1);
         if (gamepad1.dpad_down && !lastDown) waitSec = Math.max(0, waitSec - 1);
         lastX = gamepad1.x;
@@ -108,7 +115,9 @@ public abstract class Auto_MatchBase extends OpMode {
     public void start() {
         localization.setPose(startPose);
         // start spinning if we plan to shoot
+        // spinning early so the speed is ready when the wait is over
         launcher.setFlywheels(shoot);
+        // starts the 30 second clock at 0
         matchTimer.reset();
         go(State.WAIT);
         // just parking, so go right away
@@ -124,6 +133,7 @@ public abstract class Auto_MatchBase extends OpMode {
         // bad reading. use the last good one, and stop if it keeps happening
         if (Double.isNaN(pose.x()) || Double.isNaN(pose.y()) || Double.isNaN(pose.heading())) {
             pose = lastGoodPose;
+            // ++ = add 1
             badLoops++;
             if (badLoops > 5 && (state == State.DRIVE_OUT || state == State.DRIVE_PARK)) finish("PINPOINT STOPPED WORKING");
         } else {
@@ -136,6 +146,7 @@ public abstract class Auto_MatchBase extends OpMode {
         if (state == State.WAIT || state == State.SHOOT) launcher.aim(pose);
 
         // do only the step we are in
+        // switch = jump to the case that matches state. break = done, leave the switch
         switch (state) {
             // wait, then shoot
             case WAIT:
@@ -144,7 +155,9 @@ public abstract class Auto_MatchBase extends OpMode {
 
             // hold fire, just like a driver holding R2
             case SHOOT:
+                // true = R2 held, false = L1 not held, 0 = no indexer when its not shooting
                 launcher.fire(true, false, 0);
+                // once its true it stays true
                 shotBalls = shotBalls || launcher.getFiredSec() >= Constants.FIRE_CLEAR_SEC;
                 // shot enough, or tried too long, or its time to park
                 if (launcher.getFiredSec() >= Constants.AUTO_FIRE_SEC
@@ -160,9 +173,11 @@ public abstract class Auto_MatchBase extends OpMode {
 
             // drive to the first spot, so we dont hit the hive
             case DRIVE_OUT:
+                // stop instead of driving into something
                 if (driver.failed(pose)) {
                     finish("COULDNT REACH THE FIRST POINT");
                 } else if (driver.drive(drive, pose)) {
+                    // got to the first spot, now go to park
                     driver.start(pose, path[2], headingDeg);
                     go(State.DRIVE_PARK);
                 }
@@ -179,6 +194,7 @@ public abstract class Auto_MatchBase extends OpMode {
 
             // no pinpoint. just go forward a little to get off the wall
             case BLIND:
+                // slow and short, because we cant see where we are going
                 drive.drive(Constants.AUTO_BLIND_POWER, 0, 0, 1.0);
                 if (stateTimer.seconds() > Constants.AUTO_BLIND_SEC) finish("no pinpoint, moved off the wall");
                 break;
@@ -191,6 +207,7 @@ public abstract class Auto_MatchBase extends OpMode {
 
         // teleop starts with these
         RobotMemory.lastPose = localization.isConnected() ? pose : null;
+        // if we shot, its empty. if not, we still have 4
         RobotMemory.lastBalls = shotBalls ? 0 : Constants.MAX_BALLS;
 
         // words on the screen
@@ -208,11 +225,13 @@ public abstract class Auto_MatchBase extends OpMode {
             go(State.BLIND);
             return;
         }
+        // path[1] = the first spot to drive to
         driver.start(lastGoodPose, path[1], headingDeg);
         go(State.DRIVE_OUT);
     }
 
     // stop and say why
+    // why = the text that shows on the screen
     private void finish(String why) {
         note = why;
         drive.stop();
@@ -220,6 +239,7 @@ public abstract class Auto_MatchBase extends OpMode {
     }
 
     // change the step and restart its stopwatch
+    // the stopwatch starts over so every step counts from 0
     private void go(State next) {
         state = next;
         stateTimer.reset();

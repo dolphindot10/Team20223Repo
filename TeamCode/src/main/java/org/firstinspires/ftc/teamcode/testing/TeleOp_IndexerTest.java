@@ -24,10 +24,12 @@ public class TeleOp_IndexerTest extends OpMode {
     // runs once on INIT
     @Override
     public void init() {
+        // faster sensor reading
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
+        // find the motor
         indexer.init(hardwareMap);
     }
 
@@ -38,6 +40,7 @@ public class TeleOp_IndexerTest extends OpMode {
         if (gamepad1.dpad_up && !lastUp) power += 0.1;
         if (gamepad1.dpad_down && !lastDown) power -= 0.1;
 
+        // remember the buttons, so one press counts once
         lastUp = gamepad1.dpad_up;
         lastDown = gamepad1.dpad_down;
 
@@ -48,6 +51,7 @@ public class TeleOp_IndexerTest extends OpMode {
         if (gamepad1.right_trigger > 0.5) {
             indexer.setPower(power);
         } else if (gamepad1.left_trigger > 0.5) {
+            // minus = the other way
             indexer.setPower(-power);
         } else {
             indexer.stop();
