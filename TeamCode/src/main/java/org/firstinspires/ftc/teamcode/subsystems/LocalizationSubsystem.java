@@ -25,6 +25,7 @@ public class LocalizationSubsystem {
         return localizer != null;
     }
 
+    // tells it where the robot is. corner reset and L1 + dpad use this
     public void setPose(Pose pose) {
         if (localizer != null) localizer.setPose(pose);
     }
@@ -34,6 +35,7 @@ public class LocalizationSubsystem {
         if (localizer != null) localizer.update();
     }
 
+    // gives x, y and heading. zero if theres no pinpoint
     public Pose pose() {
         return localizer == null ? Pose.zero() : localizer.state().pose();
     }

@@ -5,12 +5,18 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystemRobot;
 
+// drives the robot to one x y spot while it keeps facing the same way. only the autos use it
 public class DriveToPoint {
+    // where we want to go and which way to face
     private double x, y, headingDeg;
+    // the closest we have gotten so far
     private double closest;
+    // how many loops in a row we were going the wrong way
     private int wrongWayLoops;
+    // a stopwatch
     private final ElapsedTime timer = new ElapsedTime();
 
+    // call once for each new spot. point[0] is x, point[1] is y
     public void start(Pose pose, double[] point, double headingDeg) {
         x = point[0];
         y = point[1];
@@ -20,37 +26,52 @@ public class DriveToPoint {
         timer.reset();
     }
 
+    // how far away we still are
     public double distance(Pose pose) {
         return Math.hypot(x - pose.x(), y - pose.y());
     }
 
+    // true = give up. something is wrong
     public boolean failed(Pose pose) {
+        // keep the smallest distance
         closest = Math.min(closest, distance(pose));
+        // we got farther away instead of closer, so something is backwards
         wrongWayLoops = distance(pose) > closest + Constants.AUTO_WRONG_WAY_IN ? wrongWayLoops + 1 : 0;
+        // wrong way too long, or taking too long
         return wrongWayLoops > 5 || timer.seconds() > Constants.AUTO_LEG_TIMEOUT_SEC;
     }
 
+    // call every loop. gives back true when we are there
     public boolean drive(MecanumDriveSubsystemRobot drivetrain, Pose pose) {
         double far = distance(pose);
+        // close enough, stop
         if (far <= Constants.AUTO_ARRIVE_IN) {
             drivetrain.stop();
             return true;
         }
 
+        // how far in x and how far in y
         double dx = x - pose.x();
         double dy = y - pose.y();
+        // fast when far, slow when close. never under the min or over the max
         double power = Math.max(Constants.AUTO_DRIVE_MIN, Math.min(Constants.AUTO_DRIVE_MAX, far * Constants.AUTO_DRIVE_KP));
+        // the math below turns field directions into robot directions
         double cos = Math.cos(pose.heading());
         double sin = Math.sin(pose.heading());
         double forward = power * (dx * cos + dy * sin) / far;
         double strafe = power * (dx * sin - dy * cos) / far;
 
+        // how many degrees we are turned away from where we should face
         double off = headingDeg - Math.toDegrees(pose.heading());
+        // turn the short way
         while (off > 180) off -= 360;
         while (off <= -180) off += 360;
+        // bigger mistake = turn harder, up to the max. + on the wheels is right so flip it
         double turn = -Math.max(-Constants.AUTO_TURN_MAX, Math.min(Constants.AUTO_TURN_MAX, off * Constants.AUTO_TURN_KP));
 
+        // move the robot
         drivetrain.drive(forward, strafe, turn, 1.0);
+        // not there yet
         return false;
     }
 }

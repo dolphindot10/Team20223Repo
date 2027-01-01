@@ -9,18 +9,23 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystemRobot;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
+// test for the ball sensor. use it to find BALL_NEAR_CM
 @TeleOp(name = "BallCounterTest", group = "Testing")
 public class TeleOp_BallCounterTest extends OpMode {
+    // the parts this test uses
     private final MecanumDriveSubsystemRobot drive = new MecanumDriveSubsystemRobot();
     private final IntakeSubsystem intake = new IntakeSubsystem();
     private final BallCounterSubsystem balls = new BallCounterSubsystem();
 
+    // you can change this with dpad left and right
     private double intakePower = Constants.INTAKE_START_POWER;
 
+    // buttons from the last loop
     private boolean lastUp, lastDown, lastLeft, lastRight, lastY, lastIn, lastFull;
 
     private long lastLoopNs = 0;
 
+    // runs once on INIT
     @Override
     public void init() {
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
@@ -32,31 +37,39 @@ public class TeleOp_BallCounterTest extends OpMode {
         balls.init(hardwareMap);
     }
 
+    // runs over and over after START
     @Override
     public void loop() {
+        // drive around, R1 = slow
         double speed = gamepad1.right_bumper ? Constants.SLOW_DRIVE_SPEED : 1.0;
         drive.drive(deadband(-gamepad1.left_stick_y), deadband(gamepad1.left_stick_x),
                 deadband(gamepad1.right_stick_x), speed);
 
+        // check the sensor
         balls.update(intake.getPower());
 
+        // triangle = count back to 0. dpad up / down changes how close counts as a ball
         if (gamepad1.y && !lastY) balls.setCount(0);
         if (gamepad1.dpad_up && !lastUp) balls.setNearCm(balls.getNearCm() + 0.5);
         if (gamepad1.dpad_down && !lastDown) balls.setNearCm(balls.getNearCm() - 0.5);
         if (gamepad1.dpad_right && !lastRight) intakePower = Math.min(1, intakePower + 0.1);
         if (gamepad1.dpad_left && !lastLeft) intakePower = Math.max(0, intakePower - 0.1);
 
+        // remember the buttons
         lastY = gamepad1.y;
         lastUp = gamepad1.dpad_up;
         lastDown = gamepad1.dpad_down;
         lastLeft = gamepad1.dpad_left;
         lastRight = gamepad1.dpad_right;
 
+        // R2 = in, L2 = out
         boolean in = gamepad1.right_trigger > 0.5;
         boolean out = gamepad1.left_trigger > 0.5;
         boolean full = balls.isFull();
+        // stops at 4 until they let go and hold again
         boolean canIntake = balls.canIntake(in);
 
+        // out, in, or off
         if (out) {
             intake.setPower(-intakePower);
         } else if (canIntake) {
@@ -65,6 +78,7 @@ public class TeleOp_BallCounterTest extends OpMode {
             intake.stop();
         }
 
+        // shake at 4, and every time they press R2 while its full
         if (full && (!lastFull || (in && !lastIn))) {
             gamepad1.rumble(1.0, 1.0, Constants.FULL_RUMBLE_MS);
         }
@@ -72,10 +86,12 @@ public class TeleOp_BallCounterTest extends OpMode {
         lastFull = full;
         lastIn = in;
 
+        // loop time
         long now = System.nanoTime();
         double loopMs = lastLoopNs == 0 ? 0 : (now - lastLoopNs) / 1e6;
         lastLoopNs = now;
 
+        // the rest is words on the screen
         if (!drive.isConnected()) telemetry.addLine("MISSING A DRIVE MOTOR: check the config names");
         if (!intake.isConnected()) telemetry.addLine("NO INTAKE MOTOR: add " + Constants.INTAKE_MOTOR_NAME + " to the config");
         if (!balls.isConnected()) telemetry.addLine("NO BALL SENSOR, WONT STOP AT 4: add " + Constants.BALL_DISTANCE_NAME + " to the config");
@@ -89,10 +105,12 @@ public class TeleOp_BallCounterTest extends OpMode {
         telemetry.update();
     }
 
+    // tiny stick numbers count as 0
     private double deadband(double stick) {
         return Math.abs(stick) < Constants.STICK_DEADBAND ? 0 : stick;
     }
 
+    // runs once on STOP
     @Override
     public void stop() {
         drive.stop();

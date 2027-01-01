@@ -4,10 +4,12 @@ package org.firstinspires.ftc.teamcode.utils;
 // figures out the in between distances by itself
 public class LookupTable {
 
+    // double[] = a list of numbers. both lists line up, row 1 with row 1
     private final double[] distances;
     private final double[] values;
 
     // distances have to go smallest to biggest
+    // runs when you make a new table
     public LookupTable(double[] distances, double[] values) {
         // crash right away if the table is set up wrong, not mid match
         if (distances.length != values.length) {
@@ -33,6 +35,7 @@ public class LookupTable {
         return distance >= distances[0] && distance <= distances[distances.length - 1];
     }
 
+    // true if its closer than the first row
     public boolean tooClose(double distance) {
         return distance < distances[0];
     }

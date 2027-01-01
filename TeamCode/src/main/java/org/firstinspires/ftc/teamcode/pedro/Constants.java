@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+// import static = use these names from utils/Constants without typing Constants. first
 import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_LEFT_MOTOR_NAME;
 import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_LEFT_REVERSED;
 import static org.firstinspires.ftc.teamcode.utils.Constants.BACK_RIGHT_MOTOR_NAME;
@@ -27,6 +28,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
+// settings for pedro pathing. our code only uses the LOCALIZER part right now
+// the rest is for whoever makes the pedro autos
 public class Constants {
     //DRIVETRAIN
     // names from the driver hub
@@ -50,12 +53,15 @@ public class Constants {
     // pod spots are from the CAD, run PinpointTuner on the new robot to check them
     public static PinpointConfig localizerConfig = new PinpointConfig(
             c -> {
+                // name in the config
                 c.name.set("pinpoint");
+                // which odometry pods we have. they are small wheels that measure how far we moved
                 c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
                 // how far the pods are from robot center in inches
                 // x pod: left is plus. y pod: forward is plus
                 c.xPodOffset.set(-5.17);
                 c.yPodOffset.set(0.19);
+                // flip these in utils/Constants if x or y counts backwards
                 c.xPodDirection.set(FORWARD_POD_REVERSED
                         ? GoBildaPinpointDriver.EncoderDirection.REVERSED : GoBildaPinpointDriver.EncoderDirection.FORWARD);
                 c.yPodDirection.set(SIDE_POD_REVERSED

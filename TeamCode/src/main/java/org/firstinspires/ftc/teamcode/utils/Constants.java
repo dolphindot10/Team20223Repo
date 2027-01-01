@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.utils;
 
+// you only need to read down to where it says OLDER STUFF
+// public static final = every file can use it, and it never changes while the robot runs
 // numbers we might need to change go here
 public class Constants {
 
@@ -8,6 +10,7 @@ public class Constants {
     //SERVO NUMBERS (find them with GateServoTest, NaN = that servo wont move)
 
     // gate 1 = pollen, gate 2 = nectar
+    // NaN = not a number, means we didnt find it yet
     public static final double GATE_1_CLOSED = Double.NaN;
     public static final double GATE_1_OPEN = Double.NaN;
     public static final double GATE_2_CLOSED = Double.NaN;
@@ -87,7 +90,9 @@ public class Constants {
     public static final double BALL_NEAR_CM = 8;
     // has to get this much farther before the ball counts as gone
     public static final double BALL_GONE_EXTRA_CM = 2;
+    // the rules say 4 at most
     public static final int MAX_BALLS = 4;
+    // how long the controller shakes at 4, in milliseconds. 1000 = 1 second
     public static final int FULL_RUMBLE_MS = 1500;
 
     //FLOWER RAMP
@@ -111,6 +116,7 @@ public class Constants {
 
     //FIELD (inches, 0,0 = audience corner on the red side)
 
+    // wall to wall
     public static final double FIELD_SIZE_IN = 141.5;
     // from the CAD with the ramp up, check with a tape
     public static final double ROBOT_LENGTH_IN = 17.2;
@@ -140,12 +146,15 @@ public class Constants {
     public static final int AUTO_TIP_WAIT_SEC = 8;
 
     // driving. max = top speed, min = slowest that still moves the robot
+    // KP = how hard it pushes for each inch or degree its off. shakes = lower it
     public static final double AUTO_DRIVE_KP = 0.04;
     public static final double AUTO_DRIVE_MIN = 0.15;
     public static final double AUTO_DRIVE_MAX = 0.5;
     public static final double AUTO_TURN_KP = 0.015;
     public static final double AUTO_TURN_MAX = 0.3;
+    // this close to the point counts as there
     public static final double AUTO_ARRIVE_IN = 1.5;
+    // gives up on a point after this long
     public static final double AUTO_LEG_TIMEOUT_SEC = 6;
     // stops if it gets this much farther from the point, something is backwards
     public static final double AUTO_WRONG_WAY_IN = 10;
@@ -195,7 +204,7 @@ public class Constants {
     //WHICH END IS FRONT (limelight end, the shooter faces it)
 
     // true if pushing the stick forward moves the other end first
-    // or if square in TeleOp_DrivetrainTest spins the back right wheel
+    // or if square in MecanumDrive spins the back right wheel
     public static final boolean DRIVE_FRONT_FLIPPED = false;
 
     // do the corner reset, turn the robot to heading 0, then push it by hand
@@ -258,7 +267,7 @@ public class Constants {
 
     //MOTOR DIRECTIONS (flip one if it spins the wrong way)
 
-    // teleop and auto both use these. check with TeleOp_DrivetrainTest
+    // teleop and auto both use these. check with MecanumDrive
     // second value is for DRIVE_FRONT_FLIPPED, dont change it by itself
     public static final boolean FRONT_LEFT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : false;
     public static final boolean BACK_LEFT_REVERSED = DRIVE_FRONT_FLIPPED ? !true : false;

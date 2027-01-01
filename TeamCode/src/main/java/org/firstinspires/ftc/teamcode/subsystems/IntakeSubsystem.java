@@ -5,51 +5,59 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.utils.Constants;
 
+// the intake, one motor that pulls balls in
 public class IntakeSubsystem {
 
+    // old robot number, only getRPM uses it
     private static final double TICKS_PER_REV = 537.6;
+    // only the 3 old methods below use these two. the real power is INTAKE_POWER in utils/Constants
     private static final double INTAKE_POWER = 1.0;
     private static final double REVERSE_POWER = -0.8;
 
+    // the motor, null if its not in the config
     private DcMotorEx intakeMotor;
+    // the last power we sent
     private double currentPower = 0.0;
 
-    // The spindexer servos are not wired yet. When they are, drive them from runActive() and
-    // center them in the other methods.
-
+    // find the motor
     public void init(HardwareMap hwMap) {
-        // Flip this motor's direction here if positive power spits balls out.
         intakeMotor = hwMap.tryGet(DcMotorEx.class, Constants.INTAKE_MOTOR_NAME);
+        // != null means we found it
         if (intakeMotor != null) {
+            // stop right away at power 0, so it doesnt pull in ball 5
             intakeMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+            // flip INTAKE_REVERSED in Constants if it spits balls out
             intakeMotor.setDirection(Constants.INTAKE_REVERSED
                     ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
         }
+        // start with it off
         stop();
     }
 
-    /** Pull balls in. Call every loop while intaking. runtimeSeconds is for the spindexer (not wired yet). */
+    // old robot, nothing uses these 3 anymore
     public void runActive(double runtimeSeconds) {
         setPower(INTAKE_POWER);
     }
 
-    /** Spit balls out. */
     public void runReverse() {
         setPower(REVERSE_POWER);
     }
 
-    /** Run the intake at a custom power, -1.0 to 1.0. */
     public void runPower(double power) {
         setPower(power);
     }
 
+    // + pulls in, - spits out. everything uses this one
     public void setPower(double power) {
+        // remember it, the ball counter needs to know which way we spin
         currentPower = power;
+        // skip this if there is no motor
         if (intakeMotor != null) {
             intakeMotor.setPower(power);
         }
     }
 
+    // intake off
     public void stop() {
         setPower(0.0);
     }
@@ -59,10 +67,12 @@ public class IntakeSubsystem {
         return intakeMotor != null;
     }
 
+    // what power its running at right now
     public double getPower() {
         return currentPower;
     }
 
+    // nothing uses this right now
     public double getRPM() {
         if (intakeMotor == null) return 0.0;
         return (intakeMotor.getVelocity() / TICKS_PER_REV) * 60.0;
