@@ -14,6 +14,9 @@ public class BallCounterSubsystem {
     private boolean ballThere = false;
     private int count = 0;
 
+    private boolean heldBefore = false;
+    private boolean keepGoing = false;
+
     public void init(HardwareMap hwMap) {
         sensor = hwMap.tryGet(DistanceSensor.class, Constants.BALL_DISTANCE_NAME);
     }
@@ -27,8 +30,15 @@ public class BallCounterSubsystem {
         if (distanceCm < nearCm) ballThere = true;
         else if (distanceCm > nearCm + Constants.BALL_GONE_EXTRA_CM) ballThere = false;
 
-        if (ballThere && !was && intakePower > 0) count++;
+        if (ballThere && !was && intakePower > 0) count = Math.min(Constants.MAX_BALLS, count + 1);
         if (!ballThere && was && intakePower < 0) count = Math.max(0, count - 1);
+    }
+
+    public boolean canIntake(boolean held) {
+        if (held && !heldBefore) keepGoing = true;
+        if (!held || !isFull()) keepGoing = false;
+        heldBefore = held;
+        return held && (!isFull() || keepGoing);
     }
 
     public boolean isFull() {

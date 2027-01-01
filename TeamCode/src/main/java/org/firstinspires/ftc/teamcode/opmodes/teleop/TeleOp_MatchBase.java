@@ -89,7 +89,6 @@ public abstract class TeleOp_MatchBase extends OpMode {
         double forward = deadband(-gamepad1.left_stick_y);
         double strafe = deadband(gamepad1.left_stick_x);
         double rotate = deadband(gamepad1.right_stick_x);
-        drive.drive(forward, strafe, rotate, gamepad1.right_bumper ? Constants.SLOW_DRIVE_SPEED : 1.0);
         boolean still = forward == 0 && strafe == 0 && rotate == 0;
 
         if (gamepad1.a && !lastRamp) ramp.toggle();
@@ -97,6 +96,12 @@ public abstract class TeleOp_MatchBase extends OpMode {
         ramp.update();
 
         double indexerPower = runIntake();
+
+        double speed = gamepad1.right_bumper ? Constants.SLOW_DRIVE_SPEED : 1.0;
+        boolean shooting = gamepad2.right_trigger > 0.5 || gamepad2.left_bumper;
+        if (intake.getPower() > 0 && forward == 0 && !shooting) forward = Constants.INTAKE_DRIVE_POWER / speed;
+        drive.drive(forward, strafe, rotate, speed);
+
         runShooters(pose, still, indexerPower);
         RobotMemory.lastBalls = balls.getCount();
 
@@ -134,12 +139,13 @@ public abstract class TeleOp_MatchBase extends OpMode {
         boolean in = gamepad1.right_trigger > 0.5;
         boolean out = gamepad1.left_trigger > 0.5;
         boolean full = balls.isFull();
+        boolean canIntake = balls.canIntake(in);
         double indexerPower = 0;
 
         if (out) {
             intake.setPower(-Constants.INTAKE_POWER);
             indexerPower = -Constants.INDEXER_INTAKE_POWER;
-        } else if (in && !full) {
+        } else if (canIntake) {
             intake.setPower(Constants.INTAKE_POWER);
             indexerPower = Constants.INDEXER_INTAKE_POWER;
         } else {
@@ -212,7 +218,7 @@ public abstract class TeleOp_MatchBase extends OpMode {
         }
 
         telemetry.addData(isRed ? "RED balls" : "BLUE balls", "%d / %d%s", balls.getCount(), Constants.MAX_BALLS,
-                balls.isFull() ? "  FULL" : "");
+                balls.isFull() ? "  FULL, let go and hold R2 again to keep going" : "");
         telemetry.addData("Pollen", launcher.pollenStatus());
         telemetry.addData("Nectar", launcher.nectarStatus());
         telemetry.addData("Hive", launcher.hiveStatus());

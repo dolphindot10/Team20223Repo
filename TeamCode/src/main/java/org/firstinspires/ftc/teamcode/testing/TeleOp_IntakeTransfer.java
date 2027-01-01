@@ -73,12 +73,13 @@ public class TeleOp_IntakeTransfer extends OpMode {
         boolean both = gamepad1.right_trigger > 0.5;
         boolean backwards = gamepad1.left_trigger > 0.5;
         boolean full = balls.isFull();
+        boolean canIntake = balls.canIntake(both || gamepad1.right_bumper);
 
         if (backwards) {
             intake.setPower(-intakePower);
             transfer.setPower(-transferPower);
         } else {
-            intake.setPower((both || gamepad1.right_bumper) && !full ? intakePower : 0);
+            intake.setPower(canIntake ? intakePower : 0);
             transfer.setPower(both || gamepad1.left_bumper ? transferPower : 0);
         }
 
@@ -97,7 +98,7 @@ public class TeleOp_IntakeTransfer extends OpMode {
 
         showMissing();
         telemetry.addData("Balls", "%d / %d", balls.getCount(), Constants.MAX_BALLS);
-        if (full) telemetry.addLine("FULL, INTAKE IS OFF. triangle (Y) clears the count");
+        if (full) telemetry.addLine("FULL. let go and hold again to keep going, triangle (Y) clears the count");
         telemetry.addData("Sensor", "%.1f cm  %s", balls.getDistanceCm(), balls.seesBall() ? "BALL" : "no ball");
         telemetry.addData("Intake speed (dpad L/R)", "%.1f  running %.1f", intakePower, intake.getPower());
         telemetry.addData("Transfer speed (dpad U/D)", "%.1f  running %.1f", transferPower, transfer.getPower());

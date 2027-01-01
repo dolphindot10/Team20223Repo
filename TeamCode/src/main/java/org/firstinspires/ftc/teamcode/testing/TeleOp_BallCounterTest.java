@@ -55,10 +55,11 @@ public class TeleOp_BallCounterTest extends OpMode {
         boolean in = gamepad1.right_trigger > 0.5;
         boolean out = gamepad1.left_trigger > 0.5;
         boolean full = balls.isFull();
+        boolean canIntake = balls.canIntake(in);
 
         if (out) {
             intake.setPower(-intakePower);
-        } else if (in && !full) {
+        } else if (canIntake) {
             intake.setPower(intakePower);
         } else {
             intake.stop();
@@ -80,7 +81,7 @@ public class TeleOp_BallCounterTest extends OpMode {
         if (!balls.isConnected()) telemetry.addLine("NO BALL SENSOR, WONT STOP AT 4: add " + Constants.BALL_DISTANCE_NAME + " to the config");
 
         telemetry.addData("Balls", "%d / %d", balls.getCount(), Constants.MAX_BALLS);
-        if (full) telemetry.addLine("FULL, intake is off (L2 spits out, triangle clears)");
+        if (full) telemetry.addLine("FULL. let go of R2 and hold it again to keep going (L2 spits out, triangle clears)");
         telemetry.addData("Sensor", "%.1f cm  %s", balls.getDistanceCm(), balls.seesBall() ? "BALL" : "no ball");
         telemetry.addData("Ball if closer than (dpad up/down)", "%.1f cm", balls.getNearCm());
         telemetry.addData("Intake (R2 in, L2 out, dpad L/R)", "%.1f  running %.1f", intakePower, intake.getPower());
