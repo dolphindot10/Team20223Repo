@@ -6,9 +6,9 @@ public class Constants {
     public static final double GATE_2_CLOSED = Double.NaN;
     public static final double GATE_2_OPEN = Double.NaN;
 
-    public static final double POLLEN_TURRET_STRAIGHT = Double.NaN;
+    public static final double POLLEN_TURRET_STRAIGHT = 0.5;
     public static final double POLLEN_TURRET_LEFT_90 = Double.NaN;
-    public static final double NECTAR_TURRET_STRAIGHT = Double.NaN;
+    public static final double NECTAR_TURRET_STRAIGHT = 0.5;
     public static final double NECTAR_TURRET_LEFT_90 = Double.NaN;
 
     public static final double RAMP_LEFT_UP = Double.NaN;

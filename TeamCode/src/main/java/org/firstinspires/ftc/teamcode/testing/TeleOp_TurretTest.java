@@ -11,8 +11,9 @@ public class TeleOp_TurretTest extends OpMode {
     private static final boolean POLLEN_BACKWARDS = false;
     private static final boolean NECTAR_BACKWARDS = false;
     private static final double MIDDLE = 0.5;
-    private static final double MAX_TURN = 0.4;
+    private static final double MAX_TURN = 0.5;
     private static final double TURN_PER_SEC = 0.15;
+    private static final double DEG_PER_NUMBER = 245.5;
 
     private final GateSubsystem pollen = new GateSubsystem(Constants.POLLEN_TURRET_NAME);
     private final GateSubsystem nectar = new GateSubsystem(Constants.NECTAR_TURRET_NAME);
@@ -70,8 +71,8 @@ public class TeleOp_TurretTest extends OpMode {
         showMissing();
         telemetry.addLine(on ? "ON" : "OFF, press square (both go to the middle)");
         telemetry.addData("Left stick moves", pickedNectar ? "NECTAR" : "POLLEN");
-        telemetry.addData("Pollen number", "%.3f", pollen.getPosition());
-        telemetry.addData("Nectar number", "%.3f", nectar.getPosition());
+        telemetry.addData("Pollen number", "%.3f  about %.0f deg", pollen.getPosition(), pollenTurn * DEG_PER_NUMBER);
+        telemetry.addData("Nectar number", "%.3f  about %.0f deg", nectar.getPosition(), nectarTurn * DEG_PER_NUMBER);
         telemetry.addLine("right stick = both   left stick = one   circle = switch");
         telemetry.addLine("square = middle   cross = off");
         telemetry.addData("Loop ms", "%.1f", seconds * 1000);
